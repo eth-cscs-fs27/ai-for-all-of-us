@@ -1,7 +1,7 @@
-# NONTECH-PAGE
+# ai-for-all-of-us
 
-Website of the workshop "AI for non-technical people", ETH Zürich for CSCS, Monday 22 February 2027:
-https://eth-cscs-fs27.github.io/NONTECH-PAGE/
+Website of the workshop "AI for All of Us", ETH Zürich for CSCS, Monday 22 February 2027:
+https://eth-cscs-fs27.github.io/ai-for-all-of-us/
 
 One page, Vite, React and TypeScript. Everything it shows stands in `src/data/workshop.ts`.
 

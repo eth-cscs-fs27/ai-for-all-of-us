@@ -35,10 +35,10 @@ export const viz = (name: string): string => `${import.meta.env.BASE_URL}viz/${n
 
 /** A notebook of this repository, public/exercises/<file>, opened in Google Colab from `main`. */
 export const colab = (file: string): string =>
-  `https://colab.research.google.com/github/eth-cscs-fs27/NONTECH-PAGE/blob/main/public/exercises/${file}`;
+  `https://colab.research.google.com/github/eth-cscs-fs27/ai-for-all-of-us/blob/main/public/exercises/${file}`;
 
 export const WORKSHOP = {
-  title: 'AI for non-technical people',
+  title: 'AI for All of Us',
   eyebrow: 'ETH Zürich · CSCS · Spring 2027',
   lead: 'How AI works, how to use it safely, how to develop your own things with it, and where it is heading.',
   dateISO: '2027-02-22',
@@ -46,7 +46,7 @@ export const WORKSHOP = {
   time: 'To be announced',
   place: 'To be announced',
   lecturer: 'Carlos Cotrini',
-  url: 'https://eth-cscs-fs27.github.io/NONTECH-PAGE/',
+  url: 'https://eth-cscs-fs27.github.io/ai-for-all-of-us/',
 };
 
 const slidesSoon: MaterialLink = { label: 'Slides', url: SOON, kind: 'slides' };

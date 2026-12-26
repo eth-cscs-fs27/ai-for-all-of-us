@@ -1,9 +1,9 @@
 {
-  "name": "nontech-page",
+  "name": "ai-for-all-of-us",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "AI for non-technical people, workshop of ETH Zürich for CSCS: website",
+  "description": "AI for All of Us, workshop of ETH Zürich for CSCS: website",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

@@ -5,7 +5,7 @@ import { WORKSHOP } from '../data/workshop';
  * UID stays the same when they are, so a new download replaces the old event.
  */
 const TITLE = `${WORKSHOP.title} (ETH Zürich for CSCS)`;
-const UID = 'nontech-2027@eth-cscs-fs27';
+const UID = 'ai-for-all-of-us-2027@eth-cscs-fs27';
 
 const compact = (iso: string): string => iso.replace(/-/g, '');
 
@@ -46,7 +46,7 @@ export function downloadICS(): void {
   const url = URL.createObjectURL(new Blob([buildICS()], { type: 'text/calendar;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = `ai-for-non-technical-people-${WORKSHOP.dateISO}.ics`;
+  a.download = `ai-for-all-of-us-${WORKSHOP.dateISO}.ics`;
   document.body.appendChild(a);
   a.click();
   a.remove();

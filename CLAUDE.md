@@ -1,7 +1,7 @@
-# CLAUDE.md : NONTECH-PAGE (public)
+# CLAUDE.md : ai-for-all-of-us (public)
 
-Website of the workshop "AI for non-technical people", ETH Zürich for CSCS, Monday 22 February 2027:
-https://eth-cscs-fs27.github.io/NONTECH-PAGE/ . Set up on 2026-12-26 from the code of `eth-bmai-fs27/BMAI-PAGE` (look,
+Website of the workshop "AI for All of Us", ETH Zürich for CSCS, Monday 22 February 2027:
+https://eth-cscs-fs27.github.io/ai-for-all-of-us/ . Set up on 2026-12-26 from the code of `eth-bmai-fs27/BMAI-PAGE` (look,
 colours of the chips) and of the Foundations of AI page (one day, one page).
 
 This repository is public: no credentials, no names of participants or of CSCS staff, no internal e-mails, no address of
@@ -17,7 +17,7 @@ the master spreadsheet, no text of documents marked INTERNAL.
 
 ## New material
 
-1. It is built in the private repository `nontech-lecture-material`, the clone beside this one, and copied here from a
+1. It is built in the private repository `ai-for-all-of-us-lecture-material`, the clone beside this one, and copied here from a
    commit: slides to `public/slides/`, pages to `public/viz/<name>/`, notebooks to `public/exercises/`. Solutions stay out.
 2. One entry in the `links` of its block in `src/data/workshop.ts`, made with `deck()`, `viz()` or `colab()`. It gives the
    chip on the row and the entry under Materials. The "Soon" entry goes.
@@ -35,7 +35,8 @@ the live files with the originals.
 ## Deployment
 
 A push to `main` runs `.github/workflows/deploy.yml`. GitHub Pages is set to "GitHub Actions". A renamed repository gets a
-new address and the old one stops working.
+new address and the old one stops working. The address tells upper from lower case, so the
+repository is in lower case.
 
 <!-- BEGIN CLAUDE.MD MAINTENANCE PROTOCOL (keep verbatim in every CLAUDE.md) -->
 ## CLAUDE.md maintenance protocol
