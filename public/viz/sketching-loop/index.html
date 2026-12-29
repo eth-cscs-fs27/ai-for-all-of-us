@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
+<meta name="robots" content="noindex">
+<title>Sketch: the sketching loop</title>
+<style>
+:root{color-scheme:light;--ink:#111;--grey:#666;--pale:#b9b9b9;--lit:#e2e2e2;--cc:#c84307;--sm:#1f5fc0;--ok:#2b8a3e;--bad:#c81e1e;--mono:Menlo,Consolas,monospace}
+/* a slide: one rem is an 80th of the width or a 45th of the height of the window, so that every scene fits without scrolling. Below 861 px it is a page that scrolls */
+html{font-size:16px}
+@media(min-width:861px){html{font-size:min(1.25vw,2.2222vh)}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:1.06rem/1.4 Helvetica,Arial,sans-serif;display:flex;flex-direction:column;min-height:100dvh;overflow-x:clip}
+button,select{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer}
+p,h1,h2{margin:0}
+:focus-visible{outline:.19rem solid var(--sm);outline-offset:.13rem}
+.cc{color:var(--cc)}.sm{color:var(--sm)}.ok{color:var(--ok)}.bad{color:var(--bad);font-weight:700}
+.void{visibility:hidden}
+
+/* the frame */
+header,main,footer{width:100%;max-width:80rem;margin:0 auto;padding-inline:1rem}
+header{display:flex;gap:.3rem;padding-top:.4rem}
+#tabs{display:flex;gap:.3rem;flex:1}
+#tabs button,#full{border:.125rem solid var(--ink);background:none;padding:.35rem .6rem;font-weight:700;font-size:.94rem;line-height:1.15;text-align:left}
+#tabs button{flex:1 1 auto}
+#tabs button.on{background:var(--ink);color:#fff}
+#list{display:none;flex:1;padding:.5rem;border:.125rem solid var(--ink);background:none;font-weight:700;font-size:1rem}
+main{flex:1;padding-block:.3rem}
+h1{font-size:2.3rem;line-height:1.1;height:2.55rem;text-align:center}
+#say{height:3.6rem;margin:0 auto .5rem;max-width:68rem;text-align:center;font-size:1.36rem;line-height:1.3;text-wrap:balance}
+#stage{height:29rem;display:grid;align-items:center;justify-content:center}
+footer{display:flex;align-items:center;gap:.6rem;padding-block:.4rem .6rem}
+#dots{display:flex;gap:.38rem}
+#dots button{width:1rem;height:1rem;border:.125rem solid var(--ink);background:none;padding:0}
+#dots button.on{background:var(--ink)}
+#n{color:var(--grey);font-size:.94rem;white-space:nowrap}
+#pips{display:flex;gap:.19rem;margin-right:auto}
+#pips i{width:.56rem;height:.31rem;background:var(--pale)}
+#pips i.on{background:var(--ink)}
+.btn{border:.125rem solid var(--ink);background:none;padding:.4rem .9rem;font-weight:700;min-height:2.6rem}
+.btn.main{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+
+/* three places that never move: what is asked, the diagram, the elevator or the website */
+.three{display:grid;grid-template-columns:30.5rem 34rem 11.5rem;gap:1rem;height:29rem}
+.left{display:flex;flex-direction:column}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Helvetica,Arial,sans-serif}
+.who{display:flex;align-items:center;gap:.6rem;height:3.4rem;font-size:1.5rem;font-weight:700}
+.who svg{width:3.2rem}
+.lines{list-style:none;margin:.2rem 0 .9rem;padding:0 0 0 1.8rem;position:relative}
+.lines li{height:1.8rem;line-height:1.8rem;font-size:1.2rem;padding:0 .4rem;white-space:nowrap}
+.lines li.on{background:var(--lit);font-weight:700}
+.lines svg{position:absolute;left:0;top:1.8rem;width:1.8rem;height:3.6rem}
+.ask{position:relative;border:.14rem solid var(--ink);border-radius:1.1rem;padding:.8rem 1.1rem;font-size:1.25rem}
+.ask::before{content:"";position:absolute;left:2.2rem;top:-.62rem;width:1rem;height:1rem;background:#fff;border:solid var(--ink);border-width:.14rem 0 0 .14rem;transform:rotate(45deg)}
+.small{color:var(--grey);font-size:.98rem}
+
+/* a file or a report: its name as head, its colour is that of who wrote it */
+.file{--c:var(--ink);border:.14rem solid var(--c)}
+.file h2{font:700 1.05rem/1.7 var(--mono);padding:0 .6rem;border-bottom:.14rem solid var(--c)}
+.code{font:var(--f,.9rem)/var(--l,1.44) var(--mono);padding:.3rem 0}
+.code div{white-space:pre;min-height:calc(var(--f,.9rem)*var(--l,1.44));padding:0 .5rem;border-left:.25rem solid transparent}
+.code .lit{background:var(--lit);border-color:var(--ink)}
+.code mark{background:var(--ink);color:#fff}
+.tests{--f:1.05rem;--l:1.9}.report{--f:1rem;--l:1.45}
+
+/* layouts of their own */
+.alone{width:30rem}
+.call{width:62rem}
+.read{display:grid;grid-template:auto auto/34rem 30.5rem 11.5rem;gap:.5rem 1rem;align-items:start}
+.read .file{--f:.93rem;--l:1.24}
+.read ol{margin:0;padding:0;list-style:none;display:grid;gap:1rem;font-size:1.35rem}
+.read li{padding:.5rem .8rem;border-left:.25rem solid transparent}
+.read li.lit{background:var(--lit);border-color:var(--ink)}
+.read .small{grid-column:1/3}.read>svg{grid-row:1/3;grid-column:3}
+.table{display:grid;grid-template-columns:auto auto auto;font-size:1.6rem}
+.table>*{padding:1rem 1.6rem;border-top:.125rem solid var(--pale)}
+.table>:nth-child(-n+3){border:0}
+.table b{font-weight:700}
+.office{display:grid;gap:1.6rem;justify-items:center;width:78rem;font-size:1.4rem}
+.card{border:.19rem solid var(--ink);padding:.6rem 2.2rem;font-size:2rem;font-weight:700}
+.groups{display:grid;grid-template-columns:repeat(6,1fr);gap:.8rem;width:100%;text-align:center}
+.groups div{border:.14rem solid var(--ink);padding:.5rem .3rem}
+.groups b{display:block;font-size:2rem;line-height:1.15}
+.groups .lit{background:var(--lit)}
+.rule{border:.14rem solid var(--ink);padding:.6rem 1.4rem}
+.case{display:flex;align-items:center;font-size:1.5rem}
+.case span{border:.14rem solid var(--ink);padding:.5rem 1.1rem;white-space:nowrap}
+.case i{font-style:normal;font-weight:700;width:12rem;text-align:center;border-bottom:.14rem solid var(--ink);padding-bottom:.2rem;margin-bottom:1.9rem}
+.case strong{min-width:5rem;padding-left:1.4rem;font-size:2.2rem}
+.todo{width:66rem;margin:0;padding:0;list-style:none;display:grid;gap:.75rem;font-size:1.25rem}
+.todo li{border:.14rem solid var(--ink);border-radius:1.1rem;padding:.65rem 1.1rem .65rem 3.2rem;position:relative}
+.todo li b{position:absolute;left:1.1rem;font-size:1.5rem;line-height:1.2}
+.todo li.then{border:0;padding:0 0 0 3.2rem;font-weight:700}
+.cell{display:grid;grid-template-columns:52rem 24rem;gap:2rem;--f:1.6rem;--l:1.85}
+.cell>div{border:.14rem solid var(--ink)}
+.cell h2{height:3.2rem;font-size:1.25rem;line-height:3.2rem;padding:0 .8rem;border-bottom:.14rem solid var(--ink);display:flex;align-items:center;gap:.6rem}
+.cell h2 svg{width:2.2rem}
+
+@media(max-width:860px){
+ #tabs,#dots{display:none}#list{display:block}
+ h1{font-size:1.5rem;height:auto;margin:.4rem 0 .2rem}
+ #say{position:sticky;top:0;z-index:2;background:#fff;height:auto;font-size:1.06rem;line-height:1.35;padding:.3rem 0 .5rem;margin:0}
+ footer{position:sticky;bottom:0;z-index:2;background:#fff;border-top:.06rem solid var(--pale)}
+ #pips{gap:.12rem}#pips i{width:.38rem}
+ #stage{height:auto;display:block}
+ .three,.read,.cell{display:grid;grid-template:none;grid-template-columns:minmax(0,1fr);gap:1.2rem;height:auto}
+ .alone,.call,.office,.todo{width:100%}
+ .three>:nth-child(3),.read>svg{width:min(60%,15rem);margin:0 auto;grid-area:auto}
+ .three>:nth-child(2){max-width:34rem;margin:0 auto}
+ .read .small{grid-column:auto;order:9}
+ .lines{margin-bottom:.8rem}.lines li{font-size:min(.94rem,3.9vw)}
+ .ask{font-size:1.06rem}
+ /* a long line of code goes on below, moved to the right */
+ .code,.file.tests .code,.report .code,.read .code{--f:min(.8rem,3.2vw);--l:1.5}
+ .report .code{--f:min(.8rem,3vw)}.cell .code{--f:min(1rem,3.7vw);--l:1.7}
+ .code div{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(.4rem + var(--in)*1ch);text-indent:calc(var(--in)*-1ch)}
+ .shows .code div:empty{display:none}.shows .code{min-height:3.4rem}
+ .read ol{font-size:1.06rem;gap:.4rem}
+ .table{font-size:.98rem;grid-template-columns:auto 1fr 1fr}.table>*{padding:.6rem .4rem}
+ .office{font-size:1.06rem;gap:1rem}.card{font-size:1.4rem}.groups{grid-template-columns:repeat(3,1fr);gap:.4rem}.groups b{font-size:1.5rem}
+ .case{flex-wrap:wrap;justify-content:center;font-size:1.06rem;gap:.6rem}.case i{width:100%;border:0;margin:0;padding:0}.case strong{width:100%;padding:0;text-align:center;font-size:1.6rem}
+ .todo{font-size:1.02rem}.todo li{padding-left:2.7rem}.todo li b{left:.8rem}.todo li.then{padding-left:2.7rem}
+}
+</style>
+</head>
+<body>
+<header><nav id="tabs" aria-label="Parts"></nav><select id="list" aria-label="Scene"></select><button id="full">Full screen</button></header>
+<main><h1 id="title"></h1><p id="say"></p><div id="stage"></div></main>
+<footer><div id="dots"></div><span id="n"></span><span id="pips" aria-hidden="true"></span><button class="btn" id="back">Back</button><button class="btn main" id="next">Next</button></footer>
+
+<!-- The story. A scene has a part, a title, a view, a start and its clicks: a sentence and what it changes. The state of a click is the start plus all changes up to it.
+     start.like: begins like that click of an earlier scene. on (arrows in use), new (thicker line) and run hold for one click only. -->
+<script type="application/json" id="story">
+{
+"parts":["The elevator","① Tests","② First sketch","③ Report","④ Loop","Claude Code","The office","Live coding"],
+"lines":["① Write the tests.","② Let the small model write a sketch.","③ Test the sketch and write a report.","④ Repeat ② and ③ until all the tests pass."],
+"line2":"② Let Claude Code write a sketch.",
+"asks":{
+ "elevator":{
+  "1":"Write tests for the program of an elevator, in the file tests.py. The function is called next_stop. It gets the floor, the direction and the pressed buttons, and gives back the next stop. The elevator turns round only when nobody wants to go further.",
+  "2":"Let the small model write next_stop, in the file elev_1.py. It should pass the tests.",
+  "3":"Write a bash script, test.sh. It runs the tests on a sketch and writes a report: which tests pass, and which one is the first to fail.",
+  "4":"Write a bash script, loop.sh. It repeats two steps: the small model writes the next sketch from its last sketch and the report, then test.sh tests it. It stops when all the tests pass."},
+ "again":{
+  "2":"Let the small model write the next sketch, elev_2.py. Give it its last sketch and the report.",
+  "3":"Run test.sh on elev_2.py."},
+ "office":{
+  "1":"Read the rules in RULES.md. Write one test for each rule, in the file tests.py.",
+  "2":"Write a first sketch of the website. It should pass the tests.",
+  "3":"Write a bash script, test.sh. It runs the tests on a sketch and writes a report: which tests pass, and which one is the first to fail.",
+  "4":"Write a bash script, loop.sh. It repeats two steps: Claude Code writes the next sketch from its last sketch and the report, then test.sh tests it. It stops when all the tests pass."}},
+"then":{"1":"Read the tests.","3":"Read the report.","4":"Start the loop."},
+"files":{
+ "tests.py":[
+  "assert next_stop(0, \"up\", [4]) == 4",
+  "assert next_stop(0, \"up\", [6, 2]) == 2",
+  "assert next_stop(3, \"up\", [2, 6]) == 6",
+  "assert next_stop(5, \"up\", [1, 3]) == 3",
+  "assert next_stop(5, \"down\", [1, 6, 3]) == 3",
+  "assert next_stop(2, \"down\", [5, 3]) == 3",
+  "assert next_stop(4, \"up\", []) == 4"],
+ "elev_1.py":[
+  "def next_stop(floor, direction, pressed):",
+  "    if direction == \"up\":",
+  "        for i in range(floor, max(pressed) + 1):",
+  "            if i in pressed:",
+  "                return i",
+  "    elif direction == \"down\":",
+  "        for i in range(floor, min(pressed) - 1, -1):",
+  "            if i in pressed:",
+  "                return i"],
+ "elev_2.py":[
+  "def next_stop(floor, direction, pressed):",
+  "    if direction == \"up\":",
+  "        for i in range(floor, max(pressed) + 1):",
+  "            if i in pressed:",
+  "                return i",
+  "        return floor",
+  "    elif direction == \"down\":",
+  "        for i in range(floor, min(pressed) - 1, -1):",
+  "            if i in pressed:",
+  "                return i",
+  "        return floor"],
+ "elev_4.py":[
+  "def next_stop(floor, direction, pressed):",
+  "    if not pressed:",
+  "        return floor",
+  "    if direction == \"up\":",
+  "        for i in range(floor + 1, max(pressed) + 1):",
+  "            if i in pressed:",
+  "                return i",
+  "        direction = \"down\"",
+  "        for i in range(floor - 1, min(pressed) - 1, -1):",
+  "            if i in pressed:",
+  "                return i",
+  "        return floor",
+  "    elif direction == \"down\":",
+  "        for i in range(floor - 1, min(pressed) - 1, -1):",
+  "            if i in pressed:",
+  "                return i",
+  "        direction = \"up\"",
+  "        for i in range(floor + 1, max(pressed) + 1):",
+  "            if i in pressed:",
+  "                return i",
+  "        return floor"]},
+"reports":{
+ "1":[
+  "test 1   passed",
+  "test 2   passed",
+  "test 3   passed",
+  "test 4   FAILED",
+  "         floor 5, going up, buttons 1 and 3",
+  "         should be 3, no answer"],
+ "2":[
+  "test 1   passed",
+  "test 2   passed",
+  "test 3   passed",
+  "test 4   FAILED",
+  "         floor 5, going up, buttons 1 and 3",
+  "         should be 3, says 5"],
+ "3":[
+  "test 1   passed",
+  "test 2   passed",
+  "test 3   passed",
+  "test 4   passed",
+  "test 5   passed",
+  "test 6   passed",
+  "test 7   FAILED",
+  "         floor 4, going up, no button",
+  "         should be 4, breaks off with an error"]},
+"ride":{"floor":5,"going":"down","buttons":[7,3,8,1]},
+"call":"next_stop(5, \"down\", [7, 3, 8, 1])",
+"rules":[
+ "If no button is pressed, stay.",
+ "Otherwise look at one floor after the other in your direction, and stop at the first one whose button is pressed.",
+ "If there is none, turn round and do the same."],
+"recorded":"The four sketches are recorded answers of a small model, Qwen2.5-Coder with 7 billion parameters. Its comments are left out.",
+"table":[
+ ["","The square root of 47","The elevator"],
+ ["Guess.","7","the first sketch"],
+ ["Check.","7 × 7 = 49, which is 2 too much","the tests, and the report"],
+ ["Correct.","6.8","the next sketch"],
+ ["Stop.","when the loss is close to 0","when all the tests pass"]],
+"office":"Muster Treuhand",
+"groups":[["Opening hours",4],["Booking",7],["Reminders",4],["Invoices",8],["Privacy",4],["Website",6]],
+"rule":["Booking","An appointment is booked at least 24 hours ahead."],
+"case":["Monday, 11:00","Tuesday, 10:00","23 hours","No"],
+"madeup":"The numbers of this run are made up.",
+"site":{"day":"Tuesday","times":["09:00","10:00","11:00","13:00","14:00","15:00","16:00"],"taken":"10:00","reminder":["Reminder","tomorrow, 10:00"],"invoice":["Invoice 2027-0001","CHF 194.60"],"privacy":["Only you","see this page"],"signed":"Signed in","book":"Book"},
+"scenes":[
+{"part":0,"title":"Four people in an elevator","view":"lift","start":{},"steps":[
+ ["An elevator is on floor 5 and goes down. The buttons 7, 3, 8 and 1 are pressed.",{"lift":{"ride":[]}}],
+ ["Where does it stop next?",{"lift":{"ride":[],"ask":true}}],
+ ["On 3, the first pressed button on the way down.",{"lift":{"ride":[3]}}],
+ ["Then on 1.",{"lift":{"ride":[3,1]}}],
+ ["Nobody wants to go further down, so it turns round: 7.",{"lift":{"ride":[3,1,7]}}],
+ ["Then 8. Everybody has arrived.",{"lift":{"ride":[3,1,7,8]}}]]},
+{"part":0,"title":"A program decides","view":"call","start":{},"steps":[
+ ["In an elevator a program decides this. It gets the floor, the direction and the pressed buttons, and it gives back the next stop.",{}],
+ ["In Python the question looks like this.",{"show":1}],
+ ["We want such a program, and we will not write it ourselves.",{}]]},
+
+{"part":1,"title":"The first request: tests","view":"ring","start":{},"steps":[
+ ["We ask Claude Code. It is an AI that writes files on your computer and runs them.",{}],
+ ["First we ask for tests. A test is a question together with its right answer.",{"asked":1,"lit":[1],"box":{"ask":["elevator",1]}}],
+ ["Claude Code writes the file tests.py.",{"tests":true,"new":["tests"]}]]},
+{"part":1,"title":"Seven questions, seven answers","view":"ring","start":{"like":"3.3"},"steps":[
+ ["The first test. Floor 0, going up, button 4 is pressed. Where does the elevator stop next?",{"box":{"file":"tests.py","lines":1,"lit":[1],"open":true},"lift":{"test":1,"ask":true}}],
+ ["On 4. The answer stands at the end of the line.",{"box":{"file":"tests.py","lines":1,"lit":[1]},"lift":{"test":1}}],
+ ["assert means: check that this is true.",{"box":{"file":"tests.py","lines":1,"word":"assert"}}],
+ ["The second test. Floor 0, going up, buttons 6 and 2.",{"box":{"file":"tests.py","lines":2,"lit":[2],"open":true},"lift":{"test":2,"ask":true}}],
+ ["2. It is on the way.",{"box":{"file":"tests.py","lines":2,"lit":[2]},"lift":{"test":2}}],
+ ["Floor 3, going up, buttons 2 and 6.",{"box":{"file":"tests.py","lines":3,"lit":[3],"open":true},"lift":{"test":3,"ask":true}}],
+ ["6. The 2 is nearer, but the elevator goes up.",{"box":{"file":"tests.py","lines":3,"lit":[3]},"lift":{"test":3}}],
+ ["Floor 5, going up, buttons 1 and 3.",{"box":{"file":"tests.py","lines":4,"lit":[4],"open":true},"lift":{"test":4,"ask":true}}],
+ ["3. Nobody wants to go further up, so the elevator turns round.",{"box":{"file":"tests.py","lines":4,"lit":[4]},"lift":{"test":4}}],
+ ["Floor 5, going down, buttons 1, 6 and 3.",{"box":{"file":"tests.py","lines":5,"lit":[5],"open":true},"lift":{"test":5,"ask":true}}],
+ ["3. The 6 is nearer, but the elevator goes down.",{"box":{"file":"tests.py","lines":5,"lit":[5]},"lift":{"test":5}}],
+ ["Floor 2, going down, buttons 5 and 3.",{"box":{"file":"tests.py","lines":6,"lit":[6],"open":true},"lift":{"test":6,"ask":true}}],
+ ["3. Nobody wants to go further down, so the elevator turns round.",{"box":{"file":"tests.py","lines":6,"lit":[6]},"lift":{"test":6}}],
+ ["The seventh test. Floor 4, going up, and no button is pressed.",{"box":{"file":"tests.py","lines":7,"lit":[7],"open":true},"lift":{"test":7,"ask":true}}],
+ ["4. It stays where it is.",{"box":{"file":"tests.py","lines":7,"lit":[7]},"lift":{"test":7}}],
+ ["Do you agree with all seven answers? The tests say what we want, so we read them ourselves.",{"box":{"file":"tests.py","lines":7},"lift":null}]]},
+
+{"part":2,"title":"The second request: a first sketch","view":"ring","start":{"like":"4.16","lit":[],"box":null},"steps":[
+ ["Behind Claude Code is a large language model. Now a small one comes in, with 7 billion parameters. It fits on a laptop.",{"model":"small","new":["model"]}],
+ ["The small model makes many mistakes. We take it because we want to see what happens after a mistake.",{}],
+ ["We ask for the program. The small model gets the tests.",{"asked":2,"lit":[2],"box":{"ask":["elevator",2]},"on":["tm"]}],
+ ["It writes the file elev_1.py. This is the first sketch.",{"sketch":1,"new":["sketch"],"on":["ms"]}]]},
+{"part":2,"title":"The first sketch","view":"ring","start":{"like":"5.4"},"steps":[
+ ["The first line says what goes in: the floor, the direction and the pressed buttons.",{"box":{"file":"elev_1.py","lit":[1]}}],
+ ["If the elevator goes up, the program looks at one floor after the other, upwards.",{"box":{"file":"elev_1.py","lit":[2,3]}}],
+ ["It stops at the first one whose button is pressed.",{"box":{"file":"elev_1.py","lit":[4,5]}}],
+ ["If the elevator goes down, it does the same downwards.",{"box":{"file":"elev_1.py","lit":[6,7,8,9]}}],
+ ["Is this program right? The tests will tell us.",{"box":{"file":"elev_1.py"}}]]},
+
+{"part":3,"title":"The third request: a script and a report","view":"ring","start":{"like":"6.5"},"steps":[
+ ["Now we ask for a script. That is a list of commands which the computer runs one after the other.",{"asked":3,"lit":[3],"box":{"ask":["elevator",3]}}],
+ ["Claude Code writes test.sh. The script needs the tests and a sketch.",{"script":true,"new":["script"],"on":["tx","sx"]}],
+ ["We run it, and it writes a report.",{"report":{"n":1,"pass":3,"fail":4,"of":7},"new":["report"],"on":["tx","sx","xr"]}],
+ ["The first three tests pass.",{"box":{"report":1,"lines":3}}],
+ ["Test 4 fails: floor 5, going up, buttons 1 and 3. The answer should be 3, and the program gives no answer.",{"box":{"report":1,"lit":[4,5,6]},"lift":{"test":4}}]]},
+{"part":3,"title":"The first sketch in the elevator","view":"ring","start":{"like":"7.5"},"steps":[
+ ["This is the elevator from the beginning. Now the first sketch decides where it stops.",{"box":{"file":"elev_1.py"},"lift":{"ride":[]}}],
+ ["It stops on 3.",{"lift":{"ride":[3]}}],
+ ["Then on 1.",{"lift":{"ride":[3,1]}}],
+ ["Nobody wants to go further down, and the program gives no answer. The elevator is stuck.",{"lift":{"ride":[3,1],"stuck":true}}],
+ ["The people who pressed 7 and 8 are still waiting.",{"lift":{"ride":[3,1],"stuck":true,"waiting":true}}]]},
+
+{"part":4,"title":"Once more, by hand","view":"ring","start":{"like":"8.5","lit":[],"box":{"report":1}},"steps":[
+ ["The sketch has a mistake, and we know where. What do we do now?",{"centre":"you","new":["centre"]}],
+ ["We ask for ② again. This time the small model also gets its last sketch and the report.",{"lit":[2],"box":{"ask":["again",2]},"on":["sm","rm"]}],
+ ["It writes the second sketch, elev_2.py.",{"sketch":2,"new":["sketch"],"on":["ms"],"lift":null}],
+ ["Two lines are new. They say: if there is no such floor, stay where you are.",{"box":{"file":"elev_2.py","lit":[6,11]}}],
+ ["We ask for ③ again, and the script writes a new report.",{"lit":[3],"box":{"ask":["again",3]},"report":{"n":2,"pass":3,"fail":4,"of":7},"new":["report"],"on":["tx","sx","xr"]}],
+ ["Test 4 fails again. The answer should be 3, and the program says 5.",{"box":{"report":2,"lit":[4,5,6]},"lift":{"test":4}}],
+ ["In the elevator: it stops on 3, then on 1, and never leaves again.",{"lift":{"ride":[3,1],"stuck":true,"waiting":true}}],
+ ["So ② again, then ③ again. We always ask for the same two things.",{"lit":[2,3],"box":null}]]},
+{"part":4,"title":"The fourth request: a loop","view":"ring","start":{"like":"9.8","lit":[]},"steps":[
+ ["A program can do the asking. This is our last request.",{"asked":4,"lit":[4],"box":{"ask":["elevator",4]}}],
+ ["Claude Code writes loop.sh. The loop takes your place.",{"centre":"loop","frame":true,"new":["centre","frame"]}],
+ ["After ③ it goes back to ②, until all the tests pass.",{"back":2}]]},
+{"part":4,"title":"The loop runs","view":"ring","start":{"like":"10.3","lit":[],"box":null,"back":1},"steps":[
+ ["② The small model gets its second sketch and the second report.",{"lit":[2],"on":["sm","rm"]}],
+ ["It writes the third sketch. The new rule: if there is no such floor, turn round.",{"sketch":3,"new":["sketch"],"on":["ms"],"lift":null}],
+ ["③ The script tests it. This time six tests pass.",{"lit":[3],"report":{"n":3,"pass":6,"fail":7,"of":7},"new":["report"],"on":["tx","sx","xr"]}],
+ ["The elevator turns round now: 3, 1, 7, 8.",{"lift":{"ride":[3,1,7,8]}}],
+ ["Test 7 fails: no button is pressed, and the program breaks off with an error.",{"box":{"report":3,"lit":[7,8,9]},"lift":{"test":7}}],
+ ["A test has failed, so the loop goes back to ②.",{"back":2}],
+ ["② The small model gets its third sketch and the third report.",{"lit":[2],"back":1,"on":["sm","rm"]}],
+ ["It writes the fourth sketch. The new rule: if no button is pressed, stay.",{"sketch":4,"new":["sketch"],"on":["ms"],"box":null,"lift":null}],
+ ["③ The script tests it. All seven tests pass.",{"lit":[3],"report":{"n":4,"pass":7,"fail":0,"of":7},"new":["report"],"on":["tx","sx","xr"]}],
+ ["The loop stops.",{"lit":[4]}]]},
+{"part":4,"title":"The finished program","view":"read","start":{"rules":0,"lit":[]},"steps":[
+ ["This is the fourth sketch. The small model has written every line.",{}],
+ ["If no button is pressed, stay.",{"lit":[2,3],"rules":1}],
+ ["Otherwise look at one floor after the other in your direction, and stop at the first one whose button is pressed.",{"lit":[4,5,6,7,13,14,15,16],"rules":2}],
+ ["If there is none, turn round and do the same.",{"lit":[8,9,10,11,17,18,19,20],"rules":3}],
+ ["That is what you did at the beginning.",{"lit":[],"lift":{"ride":[3,1,7,8]}}]]},
+{"part":4,"title":"You know this loop","view":"table","start":{},"steps":[
+ ["You have seen this loop before, at the square root of 47.",{"show":0}],
+ ["Guess.",{"show":1}],
+ ["Check.",{"show":2}],
+ ["Correct.",{"show":3}],
+ ["Stop.",{"show":4}]]},
+
+{"part":5,"title":"Another model in the loop","view":"ring","start":{"like":"11.10","lit":[]},"steps":[
+ ["The loop has one place for a model. So far the small model has been there.",{"new":["model"]}],
+ ["Now Claude Code takes this place. The tests, the script and the loop stay the same.",{"model":"claude","sketch":0,"report":{"pass":0,"fail":0,"of":7},"new":["model"]}],
+ ["② Claude Code writes a first sketch.",{"lit":[2],"sketch":1,"new":["sketch"],"on":["tm","ms"]}],
+ ["③ The script tests it. All seven tests pass.",{"lit":[3],"report":{"n":1,"pass":7,"fail":0,"of":7},"new":["report"],"on":["tx","sx","xr"]}],
+ ["The loop stops after one round. The next project is larger.",{"lit":[4]}]]},
+
+{"part":6,"title":"A website for an office","view":"office","start":{},"steps":[
+ ["Muster Treuhand is an accountant's office in Zurich. Its owner wants a website on which clients book their appointments.",{"show":1}],
+ ["The owner has written down 33 rules for it.",{"show":2}],
+ ["One of them: an appointment is booked at least 24 hours ahead.",{"show":3}],
+ ["A test for this rule. It is Monday, 11:00. Can a client still book Tuesday, 10:00?",{"show":4}],
+ ["No. That is only 23 hours ahead.",{"show":5}]]},
+{"part":6,"title":"The same four requests","view":"ring","start":{"site":0},"steps":[
+ ["① The tests, one for each rule.",{"asked":1,"lit":[1],"box":{"ask":["office",1]},"tests":true,"new":["tests"]}],
+ ["② The first sketch. This time Claude Code writes it.",{"asked":2,"lit":[2],"box":{"ask":["office",2]},"model":"claude","sketch":1,"new":["model","sketch"],"on":["tm","ms"]}],
+ ["③ The script and the report, word for word as before.",{"asked":3,"lit":[3],"box":{"ask":["office",3]},"script":true,"report":{"pass":0,"fail":0,"of":33},"new":["script","report"],"on":["tx","sx","xr"]}],
+ ["④ The loop. Only the name of the model is different.",{"asked":4,"lit":[4],"box":{"ask":["office",4]},"centre":"loop","frame":true,"back":2,"new":["centre","frame"],"arrows":["sm","rm"]}]]},
+{"part":6,"title":"The loop runs","view":"ring","start":{"like":"16.4","lit":[2,3],"back":1,"box":{"small":"madeup"}},"steps":[
+ ["Each square is a test. The report names the first rule that is broken, and Claude Code writes the next sketch.",{"report":{"pass":0,"fail":1,"of":33},"on":["sm","rm","ms","tx","sx","xr"]}],
+ ["Opening hours: the website offers the right times.",{"sketch":2,"report":{"pass":4,"fail":5,"of":33},"site":1,"new":["site"],"on":["sm","rm","ms","tx","sx","xr"]}],
+ ["Booking: a time that is taken is no longer offered.",{"sketch":3,"report":{"pass":11,"fail":12,"of":33},"site":2,"new":["site"],"on":["sm","rm","ms","tx","sx","xr"]}],
+ ["Reminders: one goes out on the last working day before the appointment.",{"sketch":4,"report":{"pass":15,"fail":16,"of":33},"site":3,"new":["site"],"on":["sm","rm","ms","tx","sx","xr"]}],
+ ["Invoices: one for each client and month, with VAT.",{"report":{"pass":23,"fail":24,"of":33},"site":4,"new":["site"],"on":["sm","rm","ms","tx","sx","xr"]}],
+ ["Privacy: clients see only their own appointments and invoices.",{"report":{"pass":27,"fail":28,"of":33},"site":5,"new":["site"],"on":["sm","rm","ms","tx","sx","xr"]}],
+ ["Website: clients sign in and book.",{"report":{"pass":33,"fail":0,"of":33},"site":6,"new":["site"],"on":["sm","rm","ms","tx","sx","xr"]}],
+ ["All 33 tests pass, and the loop stops.",{"lit":[4]}]]},
+{"part":6,"title":"Your turn","view":"todo","start":{},"steps":[
+ ["On your laptop, with your own Claude Code account.",{}]]},
+
+{"part":7,"title":"The square root of 47","view":"cell","start":{"code":["theta = 7","y_hat = theta * theta","loss = y_hat - 47","print(round(loss, 2))"],"lines":0},"steps":[
+ ["Python is a language in which we tell a computer what to do. We type one line after the other.",{}],
+ ["Our guess. The computer remembers the number 7 under the name theta.",{"lines":1,"lit":[1]}],
+ ["The prediction. The star means times: 7 times 7.",{"lines":2,"lit":[2]}],
+ ["The loss: the prediction minus 47.",{"lines":3,"lit":[3]}],
+ ["print shows a number on the screen, and round keeps two digits after the point.",{"lines":4,"lit":[4]}],
+ ["The loss is 2. Our guess is too high.",{"lit":[],"run":true,"out":{"4":"2"}}],
+ ["A new guess. We change one number, and all the other lines stay.",{"code":["theta = 6.8","y_hat = theta * theta","loss = y_hat - 47","print(round(loss, 2))"],"lit":[1],"out":{}}],
+ ["A bit too low.",{"lit":[],"run":true,"out":{"4":"-0.76"}}],
+ ["Guess, check, correct. The computer now does the checking.",{"code":["theta = 6.86","y_hat = theta * theta","loss = y_hat - 47","print(round(loss, 2))"],"lit":[1],"run":true,"out":{"4":"0.06"}}]]},
+{"part":7,"title":"How heavy is the cat?","view":"cell","start":{"code":["def loss(theta):","    y_hat = theta + theta + 66","    return y_hat - 74","print(loss(8))","print(loss(4))","assert loss(4) == 0","assert loss(8) == 0"],"lines":0},"steps":[
+ ["We give the whole calculation a name, loss. A guess goes in.",{"lines":1,"lit":[1]}],
+ ["The cat, and you with 66 kg more. A line that is moved to the right belongs to the line with def.",{"lines":2,"lit":[2]}],
+ ["return says what comes out: the difference to the 74 kg on the scales.",{"lines":3,"lit":[3]}],
+ ["We ask for the loss of the guess 8.",{"lines":4,"lit":[4],"run":true,"out":{"4":"8"}}],
+ ["And of the guess 4. The cat weighs 4 kg.",{"lines":5,"lit":[5],"run":true,"out":{"4":"8","5":"0"}}],
+ ["assert means: check that this is true. It is true, so nothing happens.",{"lines":6,"lit":[6],"run":true}],
+ ["This is not true, and the computer complains. Such a line is called a test.",{"lines":7,"lit":[7],"run":true,"out":{"4":"8","5":"0","7":"AssertionError"}}]]},
+{"part":7,"title":"How old is Diophantus?","view":"cell","start":{"code":["for age in range(1, 120):","    years = age/6 + age/12 + age/7 + 5 + age/2 + 4","    if years == age:","        print(age)"],"lines":0},"steps":[
+ ["The computer takes one age after the other, from 1 to 119.",{"lines":1,"lit":[1]}],
+ ["For each age it adds up the six stages of his life.",{"lines":2,"lit":[2]}],
+ ["Two equal signs ask a question: are both the same?",{"lines":3,"lit":[3]}],
+ ["Only then the age is shown.",{"lines":4,"lit":[4]}],
+ ["The computer has tried all 119 ages, and nobody has turned a knob.",{"lit":[],"run":true,"out":{"4":"84"}}]]}
+]}
+</script>
+
+<script>
+'use strict';
+{
+const $=q=>document.querySelector(q),D=JSON.parse($('#story').textContent),S=D.scenes;
+
+// the state of a click: the start of its scene plus all changes up to it. Every picture is drawn from the state alone
+const EMPTY={asked:0,lit:[],back:0,box:null,tests:false,model:null,sketch:0,script:false,report:null,centre:null,frame:false,arrows:[],lift:null,site:null,show:0,out:{}};
+const add=(s,c)=>({...s,on:[],new:[],run:false,...c,arrows:[...new Set([...s.arrows,...(c.arrows||[]),...(c.on||[])])]});
+function state(i,k){
+  const{like,...own}=S[i].start;
+  let s=add(like?state(...like.split('.').map(n=>n-1)):EMPTY,own);
+  for(let j=0;j<=k;j++)s=add(s,S[i].steps[j][1]);
+  return s;
+}
+
+// text
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const ink=t=>esc(t).replace(/small model/g,'<span class="sm">$&</span>').replace(/Claude Code/g,'<span class="cc">$&</span>');
+const code=(rows,lit=[])=>`<div class="code">${rows.map((t,i)=>`<div style="--in:${t.match(/^ */)[0].length+3}"${lit.includes(i+1)?' class="lit"':''}>${t}</div>`).join('')}</div>`;      // --in: where a line goes on when it is too long for a phone
+const file=(name,c,rows,lit,cls='')=>`<div class="file ${cls}" style="--c:${c}"><h2>${name}</h2>${code(rows,lit)}</div>`;
+
+// the pieces of the pictures
+const C={ink:'#111',grey:'#777',pale:'#b9b9b9',claude:'#c84307',small:'#1f5fc0',ok:'#2b8a3e',bad:'#c81e1e'};
+const svg=(w,h,inside,label)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${inside}</svg>`;
+const T=(x,y,t,size=13,o='')=>`<text x="${x}" y="${y}" font-size="${size}" ${o}>${t}</text>`;
+const MID='text-anchor="middle"',END='text-anchor="end"',BOLD='font-weight="700"',MONO='style="font-family:var(--mono)"';
+const P=(d,c,w=2,o='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${o}/>`;
+const circle=(x,y,r,c,w)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${c}" stroke-width="${w}"/>`;
+const star=(x,y,r,c,w=2)=>circle(x,y,r,c,w)+[30,90,150].map(a=>{const p=.58*r*Math.cos(a*Math.PI/180),q=.58*r*Math.sin(a*Math.PI/180);return P(`M${x-p} ${y-q}L${x+p} ${y+q}`,c,r/6.5,'stroke-linecap="round"')}).join('');
+const play=(x,y,r,c,w=2)=>circle(x,y,r,c,w)+`<path d="M${x-.36*r} ${y-.55*r}L${x+.62*r} ${y}L${x-.36*r} ${y+.55*r}z" fill="${c}"/>`;
+const sheet=(x,y,w,h,c,line,word='')=>{const l=x-w/2,t=y-h/2,r=x+w/2,b=y+h/2;return`<path d="M${l} ${t}H${r-9}L${r} ${t+9}V${b}H${l}z" fill="#fff" stroke="${c}" stroke-width="${line}" stroke-linejoin="round"/>${P(`M${r-9} ${t}V${t+9}H${r}`,c,1.2)}${word?T(x,y+7,word,13,`${MID} ${MONO} fill="${c}"`):''}`};
+const HEADS=['ink','pale'].map(k=>`<marker id="${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${C[k]}"/></marker>`).join('');
+
+// the diagram: the small model on the left, the sketch at the top, test.sh on the right, the report at the bottom, whoever asks in the centre, tests.py outside
+function ring(s){
+  const w=k=>s.new.includes(k)?4:2,R=s.model==='claude'?22:16,who=C[s.model]||C.pale,top=175-Math.sqrt(R*R-64)-5,older=Math.min(Math.max(s.sketch-1,0),3),office=s.site!==null;
+  const way={
+    tm:`M284 15H54Q42 15 42 27V${top}`,ms:`M58 ${top}A${100-5*older} ${top-97} 0 0 1 ${158-5*older} 97`,sx:'M202 100A86 61 0 0 1 288 161',tx:'M305 55V152',
+    xr:'M305 217A56 41 0 0 1 249 258',rm:`M111 258A61 ${258-R-200} 0 0 1 50 ${R+200}`,sm:`M165 123L${54+R} ${179-R/2}`};
+  let o=HEADS;
+  if(s.frame)o+=`<rect x="4" y="68" width="352" height="218" rx="8" fill="none" stroke="${C.claude}" stroke-width="${w('frame')}"/>`;
+  for(const used of[false,true])for(const k of s.arrows)if(s.on.includes(k)===used)o+=P(way[k],used?C.ink:C.pale,2.2,`marker-end="url(#${used?'ink':'pale'})"`);
+  if(s.tests)o+=sheet(305,30,34,42,C.claude,w('tests'),'py')+T(281,36,'tests.py',14,END)+T(328,36,'①',17)+(office?T(281,52,'33 tests',12,`${END} fill="${C.grey}"`):'');
+  if(s.model)o+=star(50,175,R,who,w('model'))+T(50,R+193,s.model==='claude'?'Claude Code':'small model',13,`${MID} fill="${who}"`);
+  if(s.sketch){
+    for(let k=older;k;k--)o+=sheet(180-5*k,98-2*k,34,42,who,1.4);
+    o+=sheet(180,98,34,42,who,w('sketch'),office?'':'py')+T(205,89,office?'website':`elev_${s.sketch}.py`,14)+T(office?260:269,90,'②',17);
+  }else if(s.centre)o+=`<rect x="163" y="77" width="34" height="42" fill="none" stroke="${C.pale}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  if(s.script)o+=play(305,175,17,C.claude,w('script'))+T(305,209,'test.sh',14,MID)+T(328,181,'③',17);
+  if(s.report){
+    const{n,pass,fail,of}=s.report,many=of>7,a=many?7:12,gap=many?2.4:3.2,cols=many?11:7;
+    o+=sheet(180,256,124,48,C.ink,w('report'))+T(126,246,'out',11,MONO)+T(152,246,'report'+(n?' '+n:''),13);
+    for(let i=0;i<of;i++)o+=`<rect x="${126+(i%cols)*(a+gap)}" y="${(many?250.5:256)+Math.floor(i/cols)*(a+gap)}" width="${a}" height="${a}" fill="${i<pass?C.ok:i===fail-1?C.bad:'#fff'}" stroke="${i<pass?C.ok:i===fail-1?C.bad:C.grey}" stroke-width="1"/>`;
+  }
+  if(s.centre==='you')o+=`<circle cx="180" cy="158" r="9" fill="#fff" stroke="${C.ink}" stroke-width="${w('centre')}"/><path d="M163 192C163 168 197 168 197 192z" fill="#fff" stroke="${C.ink}" stroke-width="${w('centre')}" stroke-linejoin="round"/>`+T(180,208,'you',14,MID);
+  if(s.centre==='loop')o+=play(180,170,14,C.claude,w('centre'))+P('M163.700 155.800A21.500 21.500 0 1 0 180 148.500',C.claude,w('centre'))+`<path d="M182 141.500L171 148.500L182 155.500z" fill="${C.claude}"/>`+T(180,211,'loop.sh',14,MID)+T(207,166,'④',17);
+  return svg(360,290,o,'The diagram');
+}
+
+// the elevator: nine floors, their buttons, then a column for each stop. A ride of the elevator from the beginning, or the situation of a test
+function lift(l,wide){
+  const W=wide?300:120,bx=wide?24:14,x=k=>wide?80+47*k:38+18.300*k,y=f=>20.500+31*(8-f),w=wide?25:14,h=23;
+  let at,going,buttons=[],stops=[],answer=null,o='';
+  if(l&&l.test){const m=D.files['tests.py'][l.test-1].match(/\((\d), "(\w+)", \[(.*)\]\) == (\d)/);at=+m[1];going=m[2];buttons=m[3]?m[3].split(', ').map(Number):[];answer=+m[4]}
+  else if(l){at=D.ride.floor;going=D.ride.going;buttons=D.ride.buttons;stops=l.ride}
+  for(let f=0;f<9;f++){
+    const waits=buttons.includes(f)&&!stops.includes(f),c=waits?(l.waiting?C.bad:C.ink):C.pale;
+    o+=P(`M0 ${y(f)+15.5}H${W}`,'#ddd',1)+`<circle cx="${bx}" cy="${y(f)}" r="10.500" fill="${waits?c:'#fff'}" stroke="${c}" stroke-width="1.500"/>`+T(bx,y(f)+4.600,f,13,`${MID} ${BOLD} fill="${waits?'#fff':C.grey}"`);
+  }
+  o=P(`M0 5H${W}`,'#ddd',1)+o;
+  if(!l)return svg(W,290,o,'The elevator');
+  const all=[at,...stops],last=all.length-1,cabin=(k,f,fill,c,more='')=>`<rect x="${x(k)-w/2}" y="${y(f)-h/2}" width="${w}" height="${h}" fill="${fill}" stroke="${c}" stroke-width="1.500" ${more}/>`;
+  if(last)going=stops.length===buttons.length?'':all[last]>all[last-1]?'up':'down';
+  o+=P('M'+all.map((f,k)=>`${x(k)} ${y(f)}`).join('L'),C.grey,1.2);
+  if(answer!==null&&!l.ask)o+=P(`M${x(0)} ${y(at)}L${x(1)} ${y(answer)}`,C.grey,1.2,'stroke-dasharray="3 3"')+cabin(1,answer,'#fff',C.ink,'stroke-dasharray="4 2.500"');
+  all.forEach((f,k)=>{o+=cabin(k,f,k===last?C.ink:'#ccc',k===last?C.ink:'#999')});
+  const X=x(last),Y=y(all[last]);
+  if(l.stuck)o+=P(`M${X-11} ${Y-14}L${X+11} ${Y+14}M${X+11} ${Y-14}L${X-11} ${Y+14}`,C.bad,3)+T(X+13,Y+4,'stuck',11,`${BOLD} fill="${C.bad}"`);
+  else if(going){const d=going==='up'?-1:1;o+=P(`M${X} ${Y-7*d}V${Y+7*d}M${X-4} ${Y+2.500*d}L${X} ${Y+7*d}L${X+4} ${Y+2.500*d}`,'#fff',1.8)}
+  if(l.ask)o+=T(x(last+1),y(all[last])+8,'?',24,`${MID} ${BOLD}`);
+  return svg(W,290,o,'The elevator');
+}
+
+// the website on a phone: n groups of rules hold already, the newest one has a thicker line
+function phone(n,fresh){
+  const w=D.site,line=k=>fresh&&k===n?2.6:1.2,box=(k,y,[a,b])=>n<k?'':`<rect x="12" y="${y}" width="96" height="30" fill="#fff" stroke="${C.ink}" stroke-width="${line(k)}"/>`+T(17,y+13,a,9.5,BOLD)+T(17,y+25,b,9.5);
+  let o=`<rect x="3" y="3" width="114" height="284" rx="13" fill="#fff" stroke="${C.ink}" stroke-width="2.400"/>`;
+  if(n)o+=T(60,24,D.office,11,`${MID} ${BOLD}`)+P('M12 32H108',C.pale,1.2)+T(12,66,w.day,11,BOLD)+w.times.map((t,i)=>{const X=12+33*(i%3),Y=73+20*Math.floor(i/3),gone=n>1&&t===w.taken;
+    return`<rect x="${X}" y="${Y}" width="30" height="16" fill="${gone?'#ddd':'#fff'}" stroke="${gone?C.pale:C.ink}" stroke-width="${gone&&line(2)>2?2.6:line(1)}"/>`+T(X+15,Y+11.400,t,9.5,`${MID} ${gone?`fill="${C.grey}" text-decoration="line-through"`:''}`)}).join('');
+  if(n>5)o+=T(12,47,w.signed,9.5,BOLD)+`<rect x="12" y="137" width="96" height="19" fill="${C.ink}"/>`+T(60,150.500,w.book,10.5,`${MID} ${BOLD} fill="#fff"`);
+  return svg(120,290,o+box(3,168,w.reminder)+box(4,205,w.invoice)+box(5,242,w.privacy),'The website on a phone');
+}
+
+// the left: whom we ask, the four lines, below them the request or the open file
+const arrowBack=b=>!b?'':`<svg viewBox="0 0 18 36" aria-hidden="true">${P('M17 27H8Q4 27 4 23V13Q4 9 8 9H12',b>1?C.ink:C.pale,b>1?2.4:1.6)}<path d="M10 5L17 9L10 13z" fill="${b>1?C.ink:C.pale}"/></svg>`;
+function box(b){
+  if(!b)return'';
+  if(b.small)return`<p class="small">${D[b.small]}</p>`;
+  if(b.ask)return`<p class="ask">${ink(D.asks[b.ask[0]][b.ask[1]])}</p>`;
+  if(b.report)return file('report '+b.report,C.ink,D.reports[b.report].slice(0,b.lines||99).map(t=>t.replace('passed','<span class="ok">$&</span>').replace('FAILED','<span class="bad">$&</span>')),b.lit,'report');
+  const rows=D.files[b.file].slice(0,b.lines||99).map(esc);
+  if(b.file!=='tests.py')return file(b.file,C.small,rows,b.lit);
+  return file(b.file,C.claude,rows.map((t,i)=>{t=t.replace(/ (\d)$/,b.open&&i===rows.length-1?'':' <b>$1</b>');return b.word&&i===rows.length-1?t.replace(b.word,'<mark>$&</mark>'):t}),b.lit,'tests');
+}
+const left=s=>`<div class="left"><p class="who">You ask ${svg(44,44,star(22,22,20,C.claude,2.2),'')}<span class="cc">Claude Code</span></p><ol class="lines">${D.lines.map((t,i)=>`<li class="${i<s.asked?s.lit.includes(i+1)?'on':'':'void'}">${ink(i===1&&s.model==='claude'?D.line2:t)}</li>`).join('')}${arrowBack(s.back)}</ol>${box(s.box)}</div>`;
+
+const views={
+  lift:s=>`<div class="alone">${lift(s.lift,true)}</div>`,
+  ring:s=>`<div class="three">${left(s)}${ring(s)}${s.site===null?lift(s.lift):phone(s.site,s.new.includes('site'))}</div>`,
+  // the three things stand above their places in the line of Python
+  call(s){
+    const things=[[108.5,'floor','5'],[158,'going','down'],[257,'buttons','7 3 8 1']],arrow='marker-end="url(#ink)"';
+    return`<div class="call">${svg(400,178,HEADS+things.map(([x,a,b])=>T(x,14,a,12,`${MID} fill="${C.grey}"`)+T(x,33,b,17,`${MID} ${BOLD}`)+P(`M${x} 42V68`,C.ink,2.2,arrow)).join('')
+      +`<rect x="6" y="73" width="324" height="44" fill="#fff" stroke="${C.ink}" stroke-width="2.500"/>`+T(14,101,'next_stop',16,`${BOLD} ${MONO}`)+P('M331 95H360',C.ink,2.2,arrow)+T(382,72,'next stop',12,`${END} dx="14" fill="${C.grey}"`)+T(382,104,'3',26,`${MID} ${BOLD}`)
+      +(s.show?`<text x="14" y="156" font-size="15" textLength="306" lengthAdjust="spacingAndGlyphs" ${MONO}>${esc(D.call)}</text>`:''),'next_stop gets the floor, the direction and the buttons, and gives back the next stop')}</div>`},
+  read:s=>`<div class="read">${file('elev_4.py',C.small,D.files['elev_4.py'].map(esc),s.lit)}<ol>${D.rules.map((t,i)=>`<li class="${i<s.rules?s.lit.length&&i===s.rules-1?'lit':'':'void'}"><b>${i+1}.</b> ${t}</li>`).join('')}</ol>${lift(s.lift)}<p class="small">${D.recorded}</p></div>`,
+  table:s=>`<div class="table">${D.table.map((r,i)=>r.map((t,j)=>`<div class="${i>s.show?'void':''}">${i&&j?t:`<b>${t}</b>`}</div>`).join('')).join('')}</div>`,
+  office(s){
+    const v=n=>s.show<n?' void':'',[now,wish,gap,no]=D.case;
+    return`<div class="office"><p class="card">${D.office}</p><div class="groups${v(2)}">${D.groups.map(([t,n])=>`<div class="${s.show>2&&t===D.rule[0]?'lit':''}"><b>${n}</b>${t}</div>`).join('')}</div>
+      <p class="rule${v(3)}"><b>${D.rule[0]}:</b> ${D.rule[1]}</p><div class="case${v(4)}"><span>${now}</span><i>${s.show<5?'?':gap}</i><span>${wish}</span><strong>${s.show<5?'':no}</strong></div></div>`},
+  todo:()=>`<ol class="todo">${[1,2,3,4].map(n=>`<li><b>${D.lines[n-1][0]}</b>${ink(D.asks.office[n])}</li>${D.then[n]?`<li class="then">${D.then[n]}</li>`:''}`).join('')}</ol>`,
+  cell:s=>`<div class="cell"><div><h2>${svg(44,44,play(22,22,20,s.run?C.ink:C.pale,2.5),'run')}</h2>${code(s.code.map((t,i)=>i<s.lines?esc(t):''),s.lit)}</div><div class="shows"><h2>The computer shows</h2>${code(s.code.map((t,i)=>{const r=s.out[i+1]||'';return r.endsWith('Error')?`<span class="bad">${r}</span>`:r}))}</div></div>`
+};
+
+// moving through the scenes
+let at=0,step=0;
+const narrow=matchMedia('(max-width:860px)'),steps=()=>S[at].steps;
+function draw(){
+  const s=S[at],say=$('#say');
+  $('#title').textContent=s.title;
+  say.style.minHeight='';
+  if(narrow.matches){let h=0;for(const[t]of s.steps){say.innerHTML=ink(t);h=Math.max(h,say.offsetHeight)}say.style.minHeight=h+'px'}     // on a phone: room for the longest sentence of the scene
+  say.innerHTML=ink(steps()[step][0]);
+  $('#stage').innerHTML=views[s.view](state(at,step));
+  $('#n').textContent=`${at+1} of ${S.length}`;$('#list').value=at;
+  $('#pips').innerHTML=s.steps.length>1?s.steps.map((x,i)=>`<i class="${i<=step?'on':''}"></i>`).join(''):'';
+  [...$('#tabs').children].forEach((b,i)=>b.classList.toggle('on',i===s.part));
+  $('#dots').replaceChildren(...S.flatMap((x,i)=>{if(x.part!==s.part)return[];const b=document.createElement('button');b.title=x.title;b.setAttribute('aria-label',x.title);b.className=i===at?'on':'';b.onclick=()=>go(i);return[b]}));
+  $('#back').disabled=!at&&!step;$('#next').disabled=at===S.length-1&&step===steps().length-1;
+}
+function go(i,k=0){
+  const old=at;at=Math.min(S.length-1,Math.max(0,i));step=Math.min(steps().length-1,Math.max(0,k));
+  draw();if(at!==old)scrollTo(0,0);
+  try{history.replaceState(null,'',`#${at+1}.${step+1}`)}catch{}                                       // Safari refuses more than 100 changes in 30 seconds
+}
+const move=d=>{if(step+d>=0&&step+d<steps().length)go(at,step+d);else if(d>0&&at<S.length-1)go(at+1);else if(d<0&&at)go(at-1,99)};
+D.parts.forEach((t,p)=>{
+  const b=document.createElement('button');b.textContent=t;b.onclick=()=>go(S.findIndex(x=>x.part===p));$('#tabs').append(b);
+  const g=document.createElement('optgroup');g.label=t;S.forEach((x,j)=>{if(x.part===p)g.append(new Option(`${j+1} ${x.title}`,j))});$('#list').append(g);
+});
+$('#list').onchange=e=>go(+e.target.value);
+$('#back').onclick=()=>move(-1);$('#next').onclick=()=>move(1);
+if(!document.fullscreenEnabled)$('#full').remove();else $('#full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})};
+addEventListener('keydown',e=>{if(e.target.closest?.('select'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();move(1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();move(-1)}});
+const fromAddress=()=>{const[i,k]=location.hash.slice(1).split('.').map(Number);go(i>=1&&i<=S.length?i-1:0,(k||1)-1)};
+addEventListener('hashchange',fromAddress);narrow.addEventListener('change',draw);
+fromAddress();
+}
+</script>
+</body>
+</html>

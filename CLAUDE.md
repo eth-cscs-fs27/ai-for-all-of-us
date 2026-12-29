@@ -40,7 +40,8 @@ What is ready to review goes online at once, sketches included, and again after 
 - **DRAFT:** the lines under the titles.
 - In review since 29 December 2026: the sketch on gradient descent, "Cats sleep quietly", and the slides on the survey of AI
   researchers.
-- No material yet: blocks 3 and 4. Block 3 links three official ETH pages.
+- In review since 30 December 2026: the sketch on the sketching loop, block 4.
+- No material yet: block 3. It links three official ETH pages.
 
 ## Deployment
 

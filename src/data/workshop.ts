@@ -114,7 +114,14 @@ export const blocks: Block[] = [
     label: 'Block 4',
     title: 'How to use AI to develop your own things',
     text: 'Loop engineering: an AI tries, is checked, and tries again until it passes. Introduction to Claude Code.',
-    links: [slidesSoon],
+    links: [
+      {
+        label: 'The sketching loop',
+        url: viz('sketching-loop'),
+        kind: 'viz',
+        note: 'Four requests to an AI: tests, a first sketch, a script that tests it, and a loop that repeats until all the tests pass.',
+      },
+    ],
   },
   {
     label: 'Block 5',
