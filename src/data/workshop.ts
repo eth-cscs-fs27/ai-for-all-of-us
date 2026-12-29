@@ -55,8 +55,21 @@ export const blocks: Block[] = [
   {
     label: 'Block 1',
     title: 'How does AI work?',
-    text: 'Gradient descent in its simplest form: how a machine learns from its mistakes.',
-    links: [slidesSoon],
+    text: 'Gradient descent in its simplest form: how a machine learns from its mistakes. Then a language model of six words.',
+    links: [
+      {
+        label: 'Turn the knobs',
+        url: viz('gradient-descent'),
+        kind: 'viz',
+        note: 'Turn a knob and watch the loss: from the square root of 47 over the prices in a bakery to a small neural network.',
+      },
+      {
+        label: 'Cats sleep quietly',
+        url: viz('language-model'),
+        kind: 'viz',
+        note: 'A very small language model: two numbers for every word, one matrix, and how it learns from eight sentences.',
+      },
+    ],
   },
   {
     label: 'Block 2',
@@ -93,7 +106,14 @@ export const blocks: Block[] = [
   {
     label: 'Block 4',
     title: 'The future of AI, and how to stay up to date',
-    links: [slidesSoon],
+    links: [
+      {
+        label: 'Slides: 1,580 AI Authors',
+        url: deck('future-of-ai.pdf'),
+        kind: 'slides',
+        note: 'What AI researchers expected in December 2024: automation of labour, milestones, outcomes and risk.',
+      },
+    ],
   },
 ];
 
@@ -101,7 +121,14 @@ export const optionalBlocks: Block[] = [
   {
     label: 'Optional',
     title: 'How language models, reasoning models and agents work',
-    links: [slidesSoon],
+    links: [
+      {
+        label: 'My cat likes me',
+        url: viz('how-llms-work'),
+        kind: 'viz',
+        note: 'How a language model writes a text word by word: a small one made of five sentences, then a real one.',
+      },
+    ],
   },
   {
     label: 'Optional',

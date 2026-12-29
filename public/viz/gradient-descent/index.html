@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sketch: turn the knobs</title>
+<meta name="claude:search" content="A crude, clickable sketch of a lesson on how AI learns, 27 scenes. Every problem is a graph that appears node by node, from a guess (a knob to turn) over a prediction to the loss, with the formulas: the square root of 47, a cat on the scales, the age of Diophantus, prices in a bakery. Then a computer turns the knobs, gets stuck with the rents of six flats, and solves them with a small neural network.">
+<style>
+:root{color-scheme:light;--paper:#EEF2F5;--ink:#15191E;--grey:#4A545E;--line:#C9D1D8;--box:#1B2027;
+--sky:#5B9AED;--skyW:#1F5FC0;--skyP:#DCE8FA;--amber:#EFAD32;--amberW:#8E5400;--amberP:#FBE9C6;
+--mint:#34DBB9;--mintW:#0B6E5C;--mintP:#CFF6EC;--rose:#EC4B7C;--roseW:#B42A5E;--roseP:#FBD7E2}
+/* a slide: one rem is an 80th of the width or a 45th of the height of the window, so that every scene fits without scrolling. Below 861 px it is a page that scrolls */
+html{font-size:16px}
+@media(min-width:861px){html{font-size:clamp(12px,min(1.25vw,2.2222vh),64px)}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 1.06rem/1.45 Inter,"Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column;min-height:100dvh;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+p{margin:0}
+sub{font-size:.68em;line-height:0;vertical-align:baseline;position:relative;top:.3em}
+:focus-visible{outline:.19rem solid var(--skyW);outline-offset:.19rem}
+header,main,footer{width:100%;max-width:77.5rem;margin:0 auto;padding-inline:1rem}
+header{display:flex;gap:.3rem;padding-top:.4rem}
+#tabs{display:flex;gap:.3rem;flex:1}
+#tabs button,#full{border:.125rem solid var(--ink);background:none;padding:.35rem .6rem;font-weight:700;font-size:.94rem;line-height:1.15;text-align:left}
+#tabs button{flex:1}
+#tabs button.on{background:var(--ink);color:#fff}
+#list{display:none;flex:1;padding:.5rem;border:.125rem solid var(--ink);background:none;font-weight:700;font-size:1rem;border-radius:0}
+main{flex:1;padding-block:.4rem .3rem}
+h1{font-weight:900;font-size:2.5rem;line-height:1.1;margin:.2rem 0 .25rem;text-align:center;letter-spacing:-.01em}
+/* the task stays while the graph grows; the sentence below it belongs to the click */
+#task{width:fit-content;max-width:100%;margin:.1rem auto .45rem;border:.125rem solid var(--ink);background:#fff;padding:.25rem 1rem .3rem;font-size:1.17rem;line-height:1.32;text-align:center}
+#task b{font-weight:800}
+#say{margin:0 auto .7rem;max-width:50em;text-align:center;font-size:1.36rem;line-height:1.3;text-wrap:balance}
+footer{display:flex;align-items:center;gap:.6rem;padding-block:.4rem .7rem}
+#dots{display:flex;gap:.38rem}
+#dots button{width:1rem;height:1rem;border:.125rem solid var(--ink);background:none;padding:0}
+#dots button.on{background:var(--ink)}
+#n{color:var(--grey);font-size:.94rem;white-space:nowrap}
+#pips{display:flex;gap:.19rem;margin-right:auto}
+#pips i{width:.56rem;height:.31rem;background:var(--line)}
+#pips i.on{background:var(--ink)}
+#mode{display:flex;align-items:center;font-size:.94rem;color:var(--grey);margin-right:auto}
+#mode span{margin-right:.5rem}
+#mode button{border:.125rem solid var(--amber);background:none;padding:.19rem .6rem;margin-left:-.125rem;font-weight:700;color:var(--ink)}
+#mode button.on{background:var(--amber)}
+.btn{border:.125rem solid var(--ink);background:none;padding:.5rem .9rem;font-weight:700;min-height:2.75rem}
+.btn.main{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;align-items:center}
+.note{margin:.8rem auto 0;max-width:44em;text-align:center;font-weight:700}
+.quiet{color:var(--grey);font-weight:500}
+.void,.hide{visibility:hidden}
+.fresh{animation:come .5s}
+@keyframes come{from{opacity:0}}
+/* inside a claude.ai page a comment button lies in the lower right corner */
+.framed footer{padding-right:4rem}
+/* parameters amber, given numbers sky, predictions mint, losses rose; the bar of a loss starts in the middle: to the left too little, to the right too much */
+.k{color:var(--amberW)}.x{color:var(--skyW)}.y{color:var(--mintW)}.z{color:var(--roseW)}
+
+/* the three controls, in em: they grow with their graph */
+.ctl{display:flex;flex-direction:column;align-items:center;justify-self:center;width:100%}
+.ctl output{font-weight:900;font-size:1.5em;color:var(--amberW);font-variant-numeric:tabular-nums;min-width:2.9em;text-align:center;line-height:1.25;white-space:nowrap}
+.dial{width:var(--d,6em);height:var(--d,6em);border-radius:50%;cursor:grab;touch-action:none;transition:box-shadow .15s}
+.dial:active{cursor:grabbing}
+.dial svg{display:block;width:100%;height:100%;overflow:visible}
+.knob:hover .dial,.dial:focus-visible{box-shadow:0 0 0 .38em var(--amberP)}
+.under{display:flex;align-items:center;justify-content:center}
+.pm{width:1.6em;height:1.6em;border:.1em solid var(--amber);background:var(--amberP);border-radius:50%;font-weight:900;line-height:1;padding:0;font-size:1.2em;visibility:hidden;touch-action:manipulation}
+.knob:hover .pm,.knob:focus-within .pm{visibility:visible}
+@media(hover:none){.knob .pm{visibility:visible}}
+/* five knobs side by side: minus and plus must not cover the numbers beside them */
+.five .knob output{min-width:0;font-size:1.3em}.five .knob .pm{width:1.3rem;height:1.3rem;font-size:1rem}
+.steps .under{gap:.25em}
+.steps .pm{visibility:visible;width:1.65em;height:1.65em;font-size:1.45em;border-radius:.25em}
+.slider input{width:100%;max-width:9.4em;accent-color:var(--amber);height:1.75em;margin:0;touch-action:none}
+.small{--d:2.9em}
+.small output{font-size:.9em;min-width:0}
+.off{opacity:.35;pointer-events:none}
+.locked{pointer-events:none}.locked .pm{display:none}
+.lit .dial{box-shadow:0 0 0 .3em var(--amber)}
+.lit.slider,.lit.steps{background:var(--amberP)}
+
+/* a calculation: nodes from the knobs to the loss, arrows between them. In em: --z makes a graph larger or smaller */
+.graph{position:relative;display:flex;justify-content:center;gap:var(--gap,3.4em);width:fit-content;margin:0 auto;font-size:calc(var(--z,1)*1rem)}
+.wires{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.wires path{fill:var(--ink)}.wires .w{fill:none;stroke:var(--ink);stroke-width:.14em}
+.col{display:grid;grid-auto-rows:1fr;align-items:center;gap:.9em}
+.node{--c:var(--line);--p:#fff;--t:var(--ink);position:relative;background:#fff;border:.16em solid var(--c);border-radius:.4em;padding:.45em .75em .6em;width:var(--w,13.5em)}
+.theta{--c:var(--amber);--p:var(--amberP);--t:var(--amberW);--w:9.9em;padding-inline:.4em}
+.part,.hat{--c:var(--mint);--p:var(--mintP);--t:var(--mintW)}
+.hat,.given{--w:12.9em}
+.given{--c:var(--sky);--p:var(--skyP);--t:var(--skyW)}
+.lost{--c:var(--rose);--p:var(--roseP);--t:var(--roseW);--w:13.7em}
+.name{display:flex;align-items:center;gap:.35em;min-height:1.6em;line-height:1.15;font-weight:600}
+.name svg,.icons svg{width:1.6em;height:1.6em;flex:none}
+.theta .name{justify-content:center;text-align:center}
+.theta .name b:first-child{font-size:1.55em;font-weight:900;line-height:1}
+.eq{display:grid;grid-template-columns:auto 1fr;column-gap:.3em;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:1.3em;font-weight:700;line-height:1.35}
+.eq b{font-weight:900}
+.eq .m{font-size:.86em;color:var(--grey);font-weight:600}
+.icons{float:right;font-size:.72em;line-height:0;padding-top:.15em}.icons svg{margin-left:-.1em}
+.v{background:var(--p);border-radius:.15em;margin-top:.2em;font-size:1.6em;line-height:1.35;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
+.theta .v{color:var(--amberW);font-size:2em;margin:.2em .25em .05em}.theta .dial{margin-top:.3em}
+.meter{display:block;height:.5em;background:#dfe5ea;margin-top:.4em}
+.meter,.loss i{position:relative}
+.meter b,.loss i b{position:absolute;top:0;height:100%;background:var(--rose);width:0}
+.meter::after,.loss i::after{content:"";position:absolute;left:50%;top:-.14em;bottom:-.14em;width:.14em;margin-left:-.07em;background:var(--ink)}
+.zero{--c:var(--mint);--p:var(--mintP)}
+/* a sentence of the task that is there from the start and becomes a node at its click */
+.early.hide{visibility:visible;border-color:transparent;background:none}.early.hide .eq,.early.hide .v{visibility:hidden}
+.early.fresh{animation:none}.early.fresh .eq,.early.fresh .v{animation:come .5s}
+.flat{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:.6em;padding:.25em .38em .25em .7em}
+.flat .name{min-height:0}.life .part .name{font-size:1.07em}
+.flat .eq{display:block;font-size:1.16em;line-height:1.3}.flat .eq .m{font-size:.92em}
+.flat .v{margin:0;min-width:3.1em;padding:0 .3em;font-size:1.44em;line-height:1.75}
+.lanes{display:grid;gap:.75em}
+.lane{display:flex;gap:var(--gap,3.4em);border-top:.125em solid var(--line);padding-top:2.1em;position:relative}
+.lane:first-child{border-color:transparent}
+.day{position:absolute;top:.2em;left:0;font-weight:900;display:flex;align-items:center;gap:.15em}
+.day svg{width:1.5em;height:1.5em}.day i{width:.5em}
+.board{font-weight:800;font-size:.94em;text-align:center;background:var(--box);color:#fff;margin:.4em .5em 0;padding:.15em .25em}
+.root .hat,.root .given{--w:14.2em}
+.tight{--gap:2.1em}.tight .theta{--w:9.3em}.tight .theta svg:not(.dial *){display:none}.tight .part{--w:12.9em}.tight .hat,.tight .given{--w:11.4em}.tight .lost{--w:13em}
+.prices .theta{--w:14.4em}
+.two{--gap:3em}.two .part{--w:18em}.two .hat,.two .given{--w:17.4em}.two .lost{--w:16.5em}
+.rent{--gap:3.2em}.rent .theta{--d:3.4em;--w:11em}.rent .part{--w:14em}.rent .hat,.rent .given{--w:15em}
+.scene{display:flex;flex-wrap:wrap;gap:.9rem 2.5rem;justify-content:center;align-items:center}.scene .graph{margin:0}
+.pic{width:min(100%,var(--w,18rem))}.pic.mid{margin:0 auto .9rem}
+.pic svg{display:block;width:100%;height:auto}
+
+/* the life of Diophantus */
+.life{--gap:2.6em;padding-bottom:1.1em}.life .theta{--w:9.4em}.life .part{--w:32em}.life .hat,.life .given{--w:13.9em}.life .lost{--w:11.4em}.life .col{gap:.38em}.life .hat .eq{font-size:1.1em}
+.strips{width:min(100%,67.5rem);margin:.4rem auto 0;font-variant-numeric:tabular-nums;font-size:.9rem;font-weight:700}
+.strips div{position:relative;height:1.5rem;margin-top:.19rem}
+.strips span{position:absolute;top:0;height:100%;overflow:hidden;white-space:nowrap;text-align:center;line-height:1.5rem;border-right:.125rem solid var(--paper)}
+.strips .age span{background:var(--amber);text-align:left;padding-left:.5rem}
+.strips .parts span{background:var(--mint)}
+.strips .gap{height:.44rem}.strips .gap span{background:var(--rose);border:0}
+.strips .years{height:1.1rem;color:var(--grey)}.strips .years span{transform:translateX(-50%);overflow:visible;border:0;line-height:1.1rem}
+
+/* a table: purchases or flats */
+.tab{display:grid;gap:.44rem;width:fit-content;margin:0 auto}
+.r{display:grid;gap:.5rem;align-items:center;grid-template-columns:var(--cols)}
+.tall{--d:7em}.tall .cell,.tall .tile{height:3.2rem;font-size:1.44rem}.tall .cell svg{width:1.9rem;height:1.9rem}.tall .ctl output{font-size:1.7em}.tall .pm{font-size:1.4em}
+.low{gap:.31rem;--d:4.9em}.low .cell,.low .tile{height:2.15rem;font-size:1.12rem}.low .ctl output{line-height:1.15}.low .head svg{width:2.1rem;height:2.1rem}.low .pm{font-size:1.05em}.words .cell{font-size:1rem}
+.tall .steps output{min-width:2.5em}.tall .steps .pm{font-size:1.45em}
+.low .steps .under{display:grid;grid-template-columns:auto auto;gap:.12em .25em}.low .steps output{grid-column:1/-1;order:-1}.low .steps .pm{font-size:1.25em}
+.lab{font-weight:700;text-align:right;padding-right:.25rem;line-height:1.2}
+@media(min-width:861px){.graph .steps{padding:.3em 0 .1em}.graph .steps .under{gap:.1em}.graph .steps output{min-width:2.6em}.graph .steps .pm{width:1.5em;height:1.5em;font-size:1.25em}.tall .steps .pm{font-size:1.2em}}
+.head{text-align:center;font-weight:700;line-height:1.15;font-size:1rem}
+.head svg{display:block;width:2.75rem;height:2.75rem;margin:0 auto}
+.res{display:contents}
+.heads{align-items:end}
+.h{text-align:center;font-weight:800;line-height:1.15;align-self:end}
+.h small{display:block;font-size:.9rem;font-weight:600;white-space:nowrap}
+.cell,.tile{height:2.55rem;border-radius:.31rem;display:flex;align-items:center;justify-content:center;gap:.3rem;font-weight:800;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.cell{background:var(--skyP);border:.125rem solid var(--sky)}
+.cell.none{background:none;border-color:var(--line);color:#8b96a1;font-weight:500}
+.cell svg{margin:-.2rem}
+.pred{background:var(--mintP);border:.125rem solid var(--mint)}
+.paid{background:var(--sky);color:var(--ink)}
+.dark{background:var(--box);color:#fff}
+.formula{font-weight:700;font-size:1.12rem;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.loss{display:flex;align-items:center;gap:.5rem;font-weight:800;color:var(--roseW);font-variant-numeric:tabular-nums}
+.loss i{flex:1;height:1.25rem;background:#dfe5ea}
+.loss strong{min-width:3.7em}
+.loss.none strong{color:var(--mintW)}
+.total{font-weight:900;color:var(--roseW);font-size:1.5rem;line-height:1.15;font-variant-numeric:tabular-nums}
+.total small{display:block;font-size:.9rem;color:var(--grey);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;align-items:center;margin-top:.7rem;min-height:2.2rem}
+.chips span{background:var(--amberP);border:.125rem solid var(--amber);padding:.1rem .6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.bank{width:19rem;margin:1.6rem auto 0;border:.125rem solid var(--ink);background:#fff;padding:.8rem 1.1rem;display:flex;justify-content:space-between;font-size:1.25rem}
+.steady{border-collapse:collapse;margin:.6rem auto 0;font-variant-numeric:tabular-nums;font-size:1.6rem}
+.steady td,.steady th{padding:.45rem 1.6rem;text-align:right;border-top:.125rem solid var(--line)}
+.steady tr:first-child>*{border-top:0}
+
+/* the computer */
+.pair{display:grid;grid-template-columns:minmax(0,auto) 21.5rem;gap:1.6rem;justify-content:center;align-items:start}
+.code{list-style:none;margin:0;padding:.5rem 0;background:#fff;border:.125rem solid var(--ink);font:600 .82rem/1.4 Menlo,Consolas,monospace}
+.code li{padding:.25rem .45rem}
+.code li.in{padding-left:1.5rem}
+.code li.on{background:var(--amber)}
+.code.big{width:fit-content;max-width:100%;margin:1.4rem auto;font-size:1.5rem}
+.panel{display:grid;gap:.6rem}
+.panel .row{gap:.25rem}.panel .btn{padding:.38rem .56rem;font-size:.94rem;min-height:2.5rem}
+.trial{display:grid;grid-template-columns:repeat(3,1fr);gap:.38rem;text-align:center;font-size:.9rem}
+.trial p{grid-column:1/-1;min-height:4.7rem;text-align:left}
+.trial h2{grid-column:1/-1;margin:0;font-size:1rem;font-weight:800;color:var(--amberW);text-align:left}
+.trial div{border:.125rem solid var(--line);padding:.19rem}
+.trial div.here{border-color:var(--amber);background:var(--amberP)}
+.trial b{display:block;font-size:1.12rem;color:var(--roseW);font-variant-numeric:tabular-nums}
+.panel p{font-weight:700;font-size:.94rem}
+.bars{position:relative;display:flex;align-items:flex-end;gap:1rem;height:var(--h,3.25rem);border-bottom:.125rem solid var(--ink)}
+.bars>span{flex:var(--slots) 1 0;display:flex;align-items:flex-end;gap:1px;height:100%}
+.bars>span b{flex:0 0 calc((100% - (var(--slots) - 1)*1px)/var(--slots));max-width:1.4rem;background:var(--rose)}
+.names{display:flex;gap:1rem;font-size:.94rem;color:var(--grey);font-weight:600;min-height:1.25rem}
+.names span{flex:var(--slots) 1 0;white-space:nowrap}
+.mark{position:absolute;left:0;right:0;border-top:.125rem dashed var(--ink)}
+.mark span{position:absolute;right:0;bottom:.19rem;font-size:1rem;font-weight:700;white-space:nowrap}
+
+/* the flats and the network */
+.runs{display:grid;grid-template-columns:auto minmax(0,25rem);gap:2.2rem;justify-content:center;align-items:start}
+.runs.three{grid-template-columns:auto auto minmax(0,22rem);gap:1.6rem}
+.result{display:grid;gap:.25rem}
+.result h2{margin:0;font-size:1.06rem;font-weight:700;color:var(--grey)}
+.result .now{font-size:3.2rem;font-weight:900;color:var(--roseW);line-height:1.1;font-variant-numeric:tabular-nums}
+.result .now.none{color:var(--mintW)}
+.houses{display:flex;justify-content:center;align-items:flex-end;gap:clamp(.5rem,4vw,5rem)}
+.house{width:clamp(6.5rem,17vw,16rem);text-align:center;font-variant-numeric:tabular-nums}
+.house p{font-weight:800;margin-bottom:.25rem;line-height:1.2;font-size:1.2rem}
+.house svg{display:block;width:100%;height:auto}
+.floor{display:flex;justify-content:space-between;align-items:center;border:.125rem solid var(--ink);border-top:0;background:#fff;height:3.4rem;padding:0 1.3rem}
+.floor span{color:var(--grey);font-size:1.1rem}
+.floor b{font-size:1.55rem}
+.torn{width:clamp(6.5rem,20vw,18rem);text-align:center;font-weight:800;padding-bottom:2.6rem;font-size:1.2rem}
+.torn svg{display:block;width:100%;height:auto;overflow:visible}
+.keep{display:flex;gap:var(--gap,2.1em)}
+.net{--gap:2.1em}
+.set{--w:15.6em;padding:.25em .4em .4em}
+.set .three{display:grid;grid-template-columns:repeat(3,1fr);font-size:.92em;font-weight:600;text-align:center;line-height:1.2}
+.set .name{min-height:0;font-weight:800}
+.op{--w:6.5em;background:var(--box);border-color:var(--box);color:#fff;font-weight:700;line-height:1.15;text-align:center;padding:.5em .3em}
+.mini{--w:4.9em;padding:.2em .38em .38em;text-align:center;font-weight:900}
+.mini>div{font-size:1.25em}.mini .v{font-size:1.3em;margin-top:0}
+.one{--w:5.4em;padding:.2em .1em .3em;text-align:center;line-height:1.2}
+.last{position:relative}.last::before{content:"set D";position:absolute;left:0;right:0;top:-1em;text-align:center;font-weight:800}
+.net .hat,.net .given{--w:14.8em}.net .lost{--w:11.4em}.net .eq{font-size:1.16em}
+.net{margin-top:1.2em}.many{--gap:1.4em}.many .set{--w:12em}.many .op{--w:1.25em;height:1.25em;padding:0;color:transparent;overflow:hidden}.many .one{--w:4.1em}.many .col{gap:.6em}.many .small{--d:2.6em}
+.key{display:flex;align-items:center;gap:.5rem;font-size:.94rem;color:var(--grey);font-weight:600;margin-top:.5rem}
+.key.phone{display:none}
+.key::before{content:"";width:1rem;height:1rem;background:var(--box);border-radius:.25rem}
+.large{display:grid;gap:1.4rem;justify-content:center;text-align:center;font-size:1.3rem}
+.large b{display:block;font-size:4rem;font-weight:900;line-height:1.05;color:var(--amberW);font-variant-numeric:tabular-nums}
+ol.end{margin:1.4rem auto;padding:0;max-width:36em;list-style:none;display:grid;gap:1.1rem;font-size:1.6rem;line-height:1.35}
+ol.end li{display:grid;grid-template-columns:5.4em 1fr}
+ol.end li>b{font-weight:900}
+
+@media(max-width:860px){
+ h1{font-size:1.58rem;margin-top:.5rem}#say{font-size:1.08rem;line-height:1.4}#task{font-size:1.02rem;padding:.4rem .6rem .45rem;margin-bottom:.7rem}#task br{display:none}
+ #tabs,#dots{display:none}#list{display:block}.knob:not(.locked) .pm{visibility:visible}
+ footer{flex-wrap:wrap}#pips{gap:.12rem}#pips i{width:.38rem}#mode{order:9;width:100%;justify-content:center;margin:0}
+ .pair,.runs,.runs.three{grid-template-columns:minmax(0,1fr);justify-items:center}.panel,.result{width:min(100%,24rem)}
+ .key.phone{display:flex;justify-content:center}.key.phone.hide{visibility:hidden}
+ /* the graph from top to bottom, its knobs stay in sight */
+ .graph{font-size:min(1rem,4.25vw);flex-direction:column;gap:1.5em;width:100%;max-width:34rem}
+ .col{display:flex;justify-content:center;gap:.6em}
+ .col .node{width:auto;flex:1 1 0}
+ .graph>.col:first-of-type{position:sticky;top:0;z-index:2;background:var(--paper);padding-block:.12em}
+ .graph>.col:first-of-type .theta{max-width:12.5em}
+ .lane{flex-direction:column;gap:1.4em;padding-top:2.1em}
+ .scene{flex-direction:column}.scene .pic{order:2}
+ .bundle{flex-direction:column;gap:.3em}.bundle .node{width:100%}.life{padding:0 1em 0 0}
+ .strips{font-size:.72rem}
+ .keep{gap:.9em}.keep .col{display:grid;gap:.6em}.keep .col .node{width:auto}.set{padding:.19em .12em .25em}.set .three{font-size:.8em}.last::before{white-space:nowrap;left:-1em;right:-1em;top:-1.5em}.day{background:var(--paper)}.keep .small{--d:2.6em}.set .three span{display:block}.net{margin-top:1.5em}
+ .net .op{width:1.25em!important;height:1.25em;padding:0;color:transparent;overflow:hidden}.net .mini{padding:.12em .3em .25em;min-width:3.3em}.net .mini .v{font-size:1.05em}.set .three{white-space:nowrap}
+ /* the table row by row, its knobs stay in sight */
+ .knobs{position:sticky;top:0;z-index:2;background:var(--paper);padding-bottom:.25rem}
+ .tab{width:100%;max-width:30rem;gap:.6rem}
+ .r{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.38rem}
+ .lab{grid-column:1/-1;text-align:left}.lab:empty{display:none}
+ .res{display:grid;grid-column:1/-1;grid-template-columns:auto auto minmax(0,1fr);gap:.5rem;align-items:end}
+ .h,.formula,.heads .res{display:none!important}
+ .res>[data-l]::before{content:attr(data-l);display:block;font-size:.8rem;font-weight:700;color:var(--grey);line-height:1.2}
+ .tile[data-l]{flex-direction:column;gap:0;height:3.2rem;padding:0 .6rem;font-size:1.12rem}
+ .paid[data-l]::before{color:var(--ink)}
+ .res .void{display:none}
+ .tall{--d:4.75em}.tall .cell,.tall .tile{font-size:1.25rem}.five{--d:3.5em}.five output{font-size:1.06em!important}.five .knob .pm{display:none}
+ .low .steps .pm{width:1.9em;height:1.8em}.five .steps .pm{width:1.4em}.five .head{font-size:.8rem}
+ .steady{font-size:1.15rem}.steady td,.steady th{padding:.38rem .56rem}
+ .houses{gap:.5rem}.house p,.torn{font-size:.94rem}.torn{padding-bottom:1.25rem}.floor{height:2.4rem;padding:0 .38rem}.floor span{font-size:.94rem}.floor b{font-size:1rem}
+ .code{font-size:min(.82rem,3.3vw)}.code.big{font-size:min(.9rem,3.3vw)}.large{font-size:1.06rem}.large b{font-size:clamp(1.6rem,5.6vw,3rem)}
+ ol.end{font-size:1.12rem;gap:.9rem}
+ .bank{font-size:1.06rem}
+}
+@media(max-width:480px){
+ .node{padding:.31em .5em .44em}.theta{padding-inline:.25em}.name{font-size:.88em;min-height:0}.name svg{width:1.3em;height:1.3em}
+ .eq{font-size:1.03em;letter-spacing:-.01em}.eq .m{font-size:.88em}.v{font-size:1.3em}
+ .theta .knob:not(.small){--d:4.9em}.flat{padding:.19em .31em .19em .5em;column-gap:.38em}.flat .name{font-size:.85em}.flat .eq{font-size:.94em}.flat .eq .m{font-size:1em}.flat .v{font-size:1.12em;min-width:2.7em}
+ .life .hat .eq{font-size:.84em}.graph .ctl output{font-size:1.35em}.graph .small output{font-size:.85em}
+ .net .eq{font-size:.94em}
+ ol.end li{grid-template-columns:4.6em 1fr}
+}
+@media(prefers-reduced-motion:reduce){.fresh{animation:none}}
+</style>
+</head>
+<body>
+<header><nav id="tabs" aria-label="Parts"></nav><select id="list" aria-label="Scene"></select><button id="full">Full screen</button></header>
+<main><h1 id="title"></h1><p id="task"></p><p id="say"></p><div id="stage"></div></main>
+<footer><div id="dots"></div><span id="n"></span><span id="pips" aria-hidden="true"></span><div id="mode" role="group" aria-label="Control"><span>Control</span></div><button class="btn" id="back">Back</button><button class="btn main" id="next">Next</button></footer>
+
+<script id="model">
+// Every number of the page. `python3 -B plan_numbers.py page` compares M.facts() with its own results.
+// A graph calculates with the numbers as they stand on the page, so that every line can be checked by hand.
+const M={
+  half:x=>Math.floor(x+.5),
+  sum:a=>a.reduce((s,x)=>s+x,0),
+  dot:(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),
+
+  // from the guess to the loss, in the smallest unit that stands on the page. The loss is the prediction minus the given number: above 0 too much, below 0 too little
+  root(t){const hat=M.half(t*t/100);return{hat,y:4700,loss:hat-4700}},                               // the side in hundredths of a metre
+  cat(t){const y2=t+660,hat=t+y2;return{y1:t,y2,hat,y:740,loss:hat-740}},                            // tenths of a kilogram
+  life(t){const p=[10*t/6,10*t/12,10*t/7,50,5*t,40].map(M.half),hat=M.sum(p);return{p,hat,y:10*t,loss:hat-10*t}},   // the age in years, y1 to y6 in tenths
+  buy(x,k,y){const p=x.map((n,j)=>n*k[j]),hat=M.sum(p);return{p,hat,y,loss:hat-y}},                  // rappen
+
+  // the bakery, in rappen
+  goods:['coffee','croissant','sandwich','juice','muffin'],
+  price:[450,150,750,500,350],
+  days:['Monday','Tuesday','Wednesday','Thursday','Friday'],
+  week:[[3,1,0,0,0],[1,4,0,0,0],[0,0,2,0,1],[0,0,1,2,0],[0,0,0,1,3]],
+
+  // the flats, in francs: rooms, floor, lift
+  flats:[[3,0,1],[3,4,1],[3,0,0],[3,4,0],[2,2,1],[4,3,0]],
+  rent:([r,f,l])=>500*r+(l?50:-50)*f,
+  three:[[350,150,-300],[500,-200,150],[650,-150,100]],                                               // three starts for one set of knobs
+  low:[0,-300,-300],high:[1000,300,300],
+
+  // the network: three knobs of set A, B or C, then the knob for it in set D, in 1280ths; a prediction in 16384ths of a franc
+  first:[4,6,20,16,12,-10,20,-16,20,14,-2,6].map(x=>128*x),
+  mid:(k,f,m)=>Math.max(0,k[4*m]*f[0]+k[4*m+1]*f[1]+k[4*m+2]*f[2]),                                  // the special operation: below 0 it gives 0
+  net(k,f){let s=0;for(let m=0;m<3;m++)s+=k[4*m+3]*M.mid(k,f,m);return s},
+  netRent:(k,f)=>M.half(M.net(k,f)/16384),
+
+  // several losses together: added up without their signs. With them, 200 too much and 200 too little would give 0
+  off:(rows,paid,k)=>rows.reduce((s,x,i)=>s+Math.abs(M.dot(x,k)-paid[i]),0),
+
+  // the rule: every knob in turn a bit to the left, a bit to the right, then left where the loss is closest to 0; `loss` says how far it is. One event per line of the card.
+  // With `least` the turns get half as large when no knob helps any more
+  *rule(k,loss,bit,lo,hi,least=bit){
+    let now=loss(),round=0;
+    for(;;){
+      let moved=false;round++;
+      for(let j=0;j<k.length;j++){
+        const old=k[j];let left=Infinity,right=Infinity;
+        if(old-bit>=lo[j]){k[j]=old-bit;left=loss()}
+        yield{line:3,j,round,old,bit};
+        k[j]=old;
+        if(old+bit<=hi[j]){k[j]=old+bit;right=loss()}
+        yield{line:4,j,round,old,bit};
+        k[j]=old;
+        if(left<now&&left<=right){k[j]=old-bit;now=left;moved=true}
+        else if(right<now){k[j]=old+bit;now=right;moved=true}
+        yield{line:5,j,round,old,bit};
+      }
+      yield{line:6,j:-1,round,moved,bit};
+      if(!moved){bit=Math.floor(bit/2);if(bit<least)return}
+    }
+  }
+};
+M.paid=M.week.map(x=>M.dot(x,M.price));
+M.rents=M.flats.map(M.rent);
+M.netSquares=k=>M.flats.reduce((s,f,i)=>s+(M.net(k,f)-16384*M.rents[i])**2,0);
+M.netTotal=k=>M.flats.reduce((s,f,i)=>s+Math.abs(M.netRent(k,f)-M.rents[i]),0);
+M.ends=n=>[Array(n).fill(0),Array(n).fill(1000)];                                                     // a knob of the bakery goes from 0 to 10 francs
+M.facts=()=>{
+  const r=(x,n)=>+x.toFixed(n);
+  const run=(k,loss,show,bit,lo,hi,least,end)=>{const h=[show(k)];for(const e of M.rule(k,()=>loss(k),bit,lo,hi,least))if(e.line===6){h.push(show(k));if(end&&!h.at(-1))break}return h};
+  const cat=t=>{const g=M.cat(t);return[t,g.y1,g.y2,g.hat,g.loss]},life=t=>{const g=M.life(t);return[t,...g.p,g.hat,g.loss]};
+  const pair=[0,1].map(i=>M.week[i].slice(0,2)),guess=[200,500],a=[600],b=guess.slice(),c=[800,550,200,900,100],n=M.first.slice();
+  const fits=[];for(let p=0;p<=1000;p+=50)for(let q=0;q<=1000;q+=50)if(M.dot(pair[0],[p,q])===M.paid[0])fits.push([p,q]);
+  const plain=(rows,paid)=>k=>M.off(rows,paid,k),one=plain([[3]],[1350]),monday=plain([pair[0]],[M.paid[0]]),all=plain(M.week,M.paid),flats=plain(M.flats,M.rents);
+  const first=run(a,one,one,50,...M.ends(1)),mon=run(b,monday,monday,50,...M.ends(2)),week=run(c,all,all,50,...M.ends(5));
+  const ends=[],sets=M.three.map(s=>{const k=s.slice(),h=run(k,flats,flats,50,M.low,M.high,1);ends.push(k);return h}),f=M.flats[1],start=[0,1,2].map(m=>M.half(10*M.mid(n,f,m)/1280)),at=M.netRent(n,f);
+  const net=run(n,M.netSquares,M.netTotal,256,Array(12).fill(-5120),Array(12).fill(5120),1,true);
+  return{
+    root:[7,6.8,6.9,6.86,6.856].map(g=>[g,r(g*g,4),r(g*g-47,4)]),
+    'graph: root':[700,680,690,686].map(t=>[t,M.root(t).hat,M.root(t).loss]),
+    'graph: cat':[80,40].map(cat),'graph: life':[60,70,84].map(life),
+    'week paid':M.paid,'pairs that fit Monday':fits,
+    'graph: first guess, Monday and Tuesday':pair.map((x,i)=>{const g=M.buy(x,guess,M.paid[i]);return[...g.p,g.hat,g.loss]}),
+    'one product, from 6.00':first.slice(0,-1),
+    'one purchase, from 2.00 and 5.00':[b,mon.length-2],
+    'the week from 8.00 5.50 2.00 9.00 1.00: the losses':M.week.map((x,i)=>M.dot(x,[800,550,200,900,100])-M.paid[i]),
+    'the week from 8.00 5.50 2.00 9.00 1.00: the sum without signs after each round':week.slice(0,-1),'the week: rounds':week.length-2,
+    rents:M.rents,'graph: flat 2, one set of knobs':[...M.buy(f,M.three[0],M.rents[1]).p,M.buy(f,M.three[0],M.rents[1]).hat,M.buy(f,M.three[0],M.rents[1]).loss],
+    'one set: the sum without signs after each round, three starts':sets,
+    'one set: the losses at the end':M.flats.map((x,i)=>M.dot(x,ends[0])-M.rents[i]),
+    'network, flat 2 at the start: yA, yB, yC in tenths, predicted, loss':[start,at,at-M.rents[1]],
+    'network, flat 2 at the start: set D, in francs':[3,7,11].map(j=>M.first[j]/12.8),
+    'network: the sum without signs after each round':net,'network: rounds':net.length-1,
+    'network: the knobs at the end':n.map(x=>r(x/1280,4)),
+    '70 billion knobs, one a second: years for one round':Math.round(70e9/(365.25*86400))
+  };
+};
+</script>
+
+<script>
+{
+const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)];
+const el=html=>{const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild};
+const chf=v=>(v/100).toFixed(2).replace('-','−'),one=v=>(v/10).toFixed(1).replace('-','−'),fr=v=>Math.round(v).toLocaleString('en-GB').replace('-','−'),{sum}=M;
+const plus=(list,fmt)=>list.map((v,i)=>i?(v<0?' − ':' + ')+fmt(Math.abs(v)):fmt(v)).join('');                // 1,050 + 600 − 300
+const tenth=v=>{const t=(v/1280).toFixed(1);return t==='-0.0'?'0.0':t.replace('-','−')};             // a number of the network
+let live=[],wires=[],onStep=[],saying='',at=0,step=0,mode='knob',stop=()=>{};
+const refresh=()=>live.forEach(f=>f());
+const stage=$('#stage'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(self!==top)document.documentElement.classList.add('framed');
+const show=(html,upd)=>{const e=typeof html==='string'?el(html):html;if(upd)live.push(()=>upd(e));return e};
+const put=(e,html)=>{if(e.was!==html)e.innerHTML=e.was=html};
+const when=(e,s)=>{if(s)e.dataset.at=s;return e};                                                     // it appears at this step of its scene
+// the symbols: theta, the steps in between y1, y2 and so on, y hat, y, the loss; a given number. Within a scene a name with its index stands for one thing only
+const sub=i=>i?`<sub>${i}</sub>`:'',T=i=>`<b class="k">θ${sub(i)}</b>`,P=i=>`<b class="y">y${sub(i)}</b>`,Hat=i=>`<b class="y">ŷ${sub(i)}</b>`,Giv=i=>`<b class="x">y${sub(i)}</b>`,Los=i=>`<b class="z">loss${sub(i)}</b>`,HAT=Hat(),Y=Giv(),num=x=>`<b class="x">${x}</b>`;
+// the bar of a loss: from the middle to the left if it is below 0, to the right if it is above
+const swing=(b,v,max)=>{const w=Math.min(50,50*Math.abs(v)/max);b.style.width=w+'%';b.style.left=(v<0?50-w:50)+'%'};
+
+// a control: a knob, a slider, or plus and minus. All three also take the mouse wheel and the arrow keys
+const polar=(a,r)=>{a*=Math.PI/180;return`${(r*Math.sin(a)).toFixed(2)} ${(-r*Math.cos(a)).toFixed(2)}`};
+const arc=(a,b,r)=>{if(a>b)[a,b]=[b,a];return b-a<.5?'':`M${polar(a,r)}A${r} ${r} 0 ${b-a>180?1:0} 1 ${polar(b,r)}`};
+const hold=(btn,f)=>{let t;const end=()=>{clearTimeout(t);clearInterval(t)};
+  btn.addEventListener('pointerdown',e=>{if(e.button)return;f();t=setTimeout(()=>{t=setInterval(f,70)},380)});
+  for(const x of['pointerup','pointerleave','pointercancel'])btn.addEventListener(x,end);
+  btn.addEventListener('click',e=>{if(!e.detail)f()})};
+function control(o){                                                                                   // o: label, min, max, step, fmt, get, set; locked: only the computer turns it
+  const{min,max}=o,lim=()=>o.range?o.range():[min,max],off=()=>o.off?.()||false,angle=v=>-135+270*(v-min)/(max-min),kind=o.locked?'knob':mode;
+  const set=v=>{const[a,b]=lim();v=Math.min(b,Math.max(a,min+Math.round((v-min)/o.step)*o.step));if(!o.locked&&!off()&&v!==o.get()){o.set(v);refresh()}};
+  const turn=n=>set(o.get()+n*o.step),aria=`aria-label="${o.label}" aria-valuemin="${min}" aria-valuemax="${max}"${o.locked?' aria-disabled="true"':''}`;
+  const under=`<div class="under"><button class="pm" tabindex="-1" aria-label="${o.label}: less">−</button><output></output><button class="pm" tabindex="-1" aria-label="${o.label}: more">+</button></div>`;
+  const e=el(`<div class="ctl ${kind}${o.small?' small':''}${o.locked?' locked':''}">${kind==='knob'?`<div class="dial" role="slider" tabindex="${o.locked?-1:0}" ${aria}><svg viewBox="-50 -50 100 100"><path d="${arc(-135,135,42)}" fill="none" stroke="#C9D1D8" stroke-width="9" stroke-linecap="round"/><path class="a" fill="none" stroke="#EFAD32" stroke-width="9" stroke-linecap="round"/><circle r="31" fill="#1B2027"/><path class="g" d="M0-13V-27" stroke="#7d6a3c" stroke-width="6" stroke-linecap="round"/><path class="p" d="M0-13V-27" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></div>${under}`:kind==='slider'?`<output></output><input type="range" ${aria} min="${min}" max="${max}" step="1">`:under}</div>`);
+  const dial=$('.dial',e),input=$('input',e),out=$('output',e),pm=$$('.pm',e);
+  if(pm.length){hold(pm[0],()=>turn(-1));hold(pm[1],()=>turn(1))}
+  if(input)input.addEventListener('input',()=>{set(+input.value);upd()});
+  if(dial&&!o.locked){
+    let mouse=false;                                                                                   // after the mouse the arrows to the left and right turn the pages again
+    dial.addEventListener('blur',()=>{mouse=false});
+    dial.addEventListener('pointerdown',ev=>{
+      if(ev.button||off())return;ev.preventDefault();dial.focus({preventScroll:true});mouse=true;dial.setPointerCapture(ev.pointerId);
+      const b=dial.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2,where=p=>Math.hypot(p.clientX-cx,p.clientY-cy)<7?null:Math.atan2(p.clientY-cy,p.clientX-cx)*180/Math.PI;
+      let was=where(ev),v=o.get();
+      const move=p=>{const w=where(p);if(w===null)return;if(was!==null){let d=w-was;if(d>180)d-=360;if(d<-180)d+=360;const[a,b]=lim();v=Math.min(b,Math.max(a,v+d/270*(max-min)));set(v)}was=w};
+      const end=()=>{dial.removeEventListener('pointermove',move);dial.removeEventListener('pointerup',end);dial.removeEventListener('pointercancel',end)};
+      dial.addEventListener('pointermove',move);dial.addEventListener('pointerup',end);dial.addEventListener('pointercancel',end)});
+    dial.addEventListener('keydown',ev=>{const n={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[ev.key];if(n&&!(mouse&&/Left|Right/.test(ev.key))){ev.preventDefault();ev.stopPropagation();turn(n)}});
+  }
+  let last=0,acc=0;
+  if(!o.locked)e.addEventListener('wheel',ev=>{ev.preventDefault();const d=-(ev.deltaY||ev.deltaX);if(!d)return;const t=ev.timeStamp;if(t-last>140){acc=0;turn(Math.sign(d))}else{acc+=d;const n=Math.trunc(acc/36);if(n){acc-=n*36;turn(n)}}last=t},{passive:false});
+  const upd=()=>{const v=o.get(),t=o.fmt(v);out.textContent=t;e.classList.toggle('off',off()&&!o.lit?.());e.classList.toggle('lit',!!o.lit?.());
+    if(input){input.value=v;input.setAttribute('aria-valuetext',t)}
+    if(dial){dial.setAttribute('aria-valuenow',v);dial.setAttribute('aria-valuetext',t);$('.p',dial).setAttribute('transform',`rotate(${angle(v)})`);$('.a',dial).setAttribute('d',arc(angle(Math.max(min,Math.min(max,0))),angle(v),42));
+      const g=o.ghost?.()??v;$('.g',dial).setAttribute('transform',`rotate(${angle(g)})`)}};
+  live.push(upd);return e;
+}
+
+// a calculation from the knobs to the loss: columns of nodes from left to right, on a narrow screen from top to bottom.
+// A node: id, kind, sym, name, f (the formula), m (the formula with its numbers), v (the value), from (the nodes it is calculated from), at (the step at which it appears), early (its name is there from the start)
+function node(n){
+  const e=el(`<div class="node ${n.kind}"></div>`),f=x=>typeof x==='function'?x():x;
+  if(n.make){n.make(e);return e}
+  if(n.kind.startsWith('theta')){
+    e.append(el(`<p class="name">${n.sym}<span>${n.name}</span>${n.icon||''}</p>`),n.ctl?control(n.ctl):show('<p class="v"></p>',x=>put(x,n.v())));
+    if(n.board)e.append(show('<p class="board"></p>',x=>put(x,'price board: '+(n.board()||'?'))));
+    return e;
+  }
+  if(n.early)e.classList.add('early');
+  const flat=n.kind.includes('flat'),text=flat?el('<div></div>'):e;
+  if(n.name)text.append(el(`<p class="name">${n.name}</p>`));
+  const icons=n.icon?`<span class="icons">${n.icon}</span>`:'';
+  text.append(show('<div class="eq"></div>',x=>put(x,flat?`${n.sym}${n.f?' = '+f(n.f):''}${n.m?` <span class="m">= ${n.m()}</span>`:''}`:`<b>${n.sym}</b><span>${icons}${n.f?'= '+f(n.f):''}</span>${n.m?`<i></i><span class="m">= ${n.m()}</span>`:''}`)));
+  if(flat)e.append(text);
+  e.append(show('<p class="v"></p>',x=>put(x,n.v())));
+  if(n.loss){e.append(show('<i class="meter"><b></b></i>',x=>swing(x.firstChild,n.loss(),n.max)));live.push(()=>e.classList.toggle('zero',!n.loss()))}
+  return e;
+}
+const lost=(id,from,at,g,fmt,max,i)=>({id,kind:'lost',from,at,sym:Los(i),f:`${Hat(i)} − ${Giv(i)}`,m:()=>`${fmt(g().hat)} − ${fmt(g().y)}`,v:()=>fmt(g().loss),loss:()=>g().loss,max});
+function graph(cols,cls='',size=1){
+  const g=el(`<div class="graph ${cls}" style="--z:${size}"></div>`),svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),nodes=[];
+  svg.setAttribute('class','wires');svg.setAttribute('aria-hidden','true');g.append(svg);
+  const fill=(c,into)=>{
+    if(c.lanes){const box=el('<div class="lanes"></div>');for(const l of c.lanes){const r=el(`<div class="lane"><p class="day">${l.day}</p></div>`);l.cols.forEach(x=>fill(x,r));box.append(r)}into.append(box)}
+    else if(c.keep){const r=el('<div class="keep"></div>');c.keep.forEach(x=>fill(x,r));into.append(r)}
+    else{const d=when(el(`<div class="col ${c.cls||''}"></div>`),c.at);for(const n of c.nodes||c){n.e=when(node(n),n.at);nodes.push(n);d.append(n.e)}into.append(d)}};
+  cols.forEach(c=>fill(c,g));
+  const draw=()=>arrows(g,svg,nodes);wires.push(draw);
+  const o=new ResizeObserver(draw);o.observe(g);nodes.forEach(n=>o.observe(n.e));
+  return g;
+}
+function arrows(g,svg,nodes){
+  if(!g.isConnected)return;
+  const s=getComputedStyle(g),k=parseFloat(s.fontSize)/16,narrow=s.flexDirection==='column',o=g.getBoundingClientRect(),by=new Map(nodes.map(n=>[n.id,n])),shown=n=>(n.at||0)<=step;
+  const top=g.children[1],stuck=narrow?top.getBoundingClientRect().top-o.top:0;                        // on a phone the knobs move along with the screen, the arrows do not
+  const box=e=>{const r=e.getBoundingClientRect(),y=o.top+(top.contains(e)?stuck:0);return{l:r.left-o.left,r:r.right-o.left,t:r.top-y,b:r.bottom-y,x:(r.left+r.right)/2-o.left,y:(r.top+r.bottom)/2-y}};
+  // on a phone the six stages and set D have one arrow together, and none goes past the first purchase
+  const out=(f,n)=>{const c=narrow&&f.e.closest('.bundle,.last');return c&&!c.contains(n.e)?c:f.e},past=(f,n)=>{const l=narrow&&n.e.closest('.lane+.lane');return l&&!l.contains(f.e)};
+  const tip=(x,y,a)=>`<path d="M0 0L-10-5.500V5.500z" transform="translate(${x} ${y}) rotate(${a}) scale(${k})"/>`;
+  const line=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1);return`<path class="w" d="M${x1} ${y1}L${x2-9*k*Math.cos(a)} ${y2-9*k*Math.sin(a)}"/>`+tip(x2,y2,a*180/Math.PI)};
+  // where the arrows arrive on a side: one in the middle, two as straight as possible, more at equal distances
+  const spread=(p,mid,half)=>{
+    if(p.length<2)return[mid];
+    if(p.length>2)return p.map((_,i)=>mid+half*(2*i/(p.length-1)-1));
+    let[a,b]=p.map(v=>Math.min(mid+half,Math.max(mid-half,v)));
+    if(b-a<12*k){const m=Math.min(mid+half-6*k,Math.max(mid-half+6*k,(a+b)/2));a=m-6*k;b=m+6*k}
+    return[a,b]};
+  let d='';const done=new Set();
+  for(const n of nodes){
+    if(!shown(n))continue;
+    const to=narrow&&n.e.closest('.bundle')||n.e,B=box(to);
+    if(n.under&&shown(by.get(n.under))){const a=box(by.get(n.under).e);
+      d+=narrow?`<path class="w" d="M${a.x} ${a.b+9}H${o.width-5}V${B.y}H${B.r+9}"/>`+tip(B.r,B.y,180):`<path class="w" d="M${a.x} ${a.b}V${o.height-3*k}H${B.x}V${B.b+9*k}"/>`+tip(B.x,B.b,-90)}
+    if(!n.from||done.has(to))continue;
+    if(to!==n.e)done.add(to);
+    const A=[...new Set(n.from.map(id=>by.get(id)).filter(f=>shown(f)&&!past(f,n)).map(f=>out(f,n)))].map(box);
+    const across=A.filter(a=>a.r<=B.l+1).sort((a,b)=>a.y-b.y),down=A.filter(a=>a.r>B.l+1).sort((a,b)=>a.x-b.x);
+    spread(across.map(a=>a.y),B.y,(B.b-B.t)*.28).forEach((y,i)=>{if(across[i])d+=line(across[i].r,across[i].y,B.l,y)});
+    spread(down.map(a=>a.x),B.x,(B.r-B.l)*.28).forEach((x,i)=>{if(down[i])d+=line(down[i].x,down[i].b,x,B.t)});
+  }
+  svg.innerHTML=d;
+}
+
+// a table: the knobs above the columns, a purchase or a flat per row, its formula, predicted, given, loss
+const ICON=['<path d="M10 18h24v12a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8z" fill="#fff" stroke="#15191E" stroke-width="2.5"/><path d="M34 21h4a5 5 0 0 1 0 10h-4M17 12c-2-3 2-4 0-7M25 12c-2-3 2-4 0-7" fill="none" stroke="#15191E" stroke-width="2.5"/><ellipse cx="22" cy="18" rx="12" ry="3.5" fill="#6B4226" stroke="#15191E" stroke-width="2.5"/>',
+ '<path d="M4 32C7 15 18 8 27 10c10 2 16 11 17 22-4-4-8-6-13-5-2-3-6-4-9-2-4-1-7 1-9 4-3-1-6 1-9 3z" fill="#E2A24B" stroke="#8A5A34" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 15l6 10M27 10l1 14M38 18l-7 9" stroke="#8A5A34" stroke-width="2.5"/>',
+ '<path d="M6 20c0-7 8-10 18-10s18 3 18 10z" fill="#E2B272" stroke="#8A5A34" stroke-width="2.5"/><path d="M6 24.500h36" stroke="#4E9A3B" stroke-width="5" stroke-linecap="round"/><path d="M7 29h34" stroke="#C9483F" stroke-width="4"/><rect x="6" y="32" width="36" height="8" rx="3" fill="#E2B272" stroke="#8A5A34" stroke-width="2.5"/>',
+ '<path d="M15.500 18h17l-2 21H17.500z" fill="#F59A23"/><path d="M14 11h20l-3 29H17z" fill="none" stroke="#15191E" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 24l5-19h7" stroke="#15191E" stroke-width="2.5" fill="none"/>',
+ '<path d="M12 26h24l-4 15H16z" fill="#E8D3B0" stroke="#8A5A34" stroke-width="2.5" stroke-linejoin="round"/><path d="M9 27c-5-6 1-11 5-10 2-8 17-9 20 0 5-1 9 5 5 10z" fill="#8A5A34" stroke="#5E3A1F" stroke-width="2.5"/><path d="M18 20h.1M25 16h.1M30 21h.1" stroke="#2c1a0e" stroke-width="4" stroke-linecap="round"/>'];
+const icon=i=>`<svg viewBox="0 0 48 48" aria-hidden="true">${ICON[i]}</svg>`;
+const lossBar=(get,max,fmt)=>show('<div class="loss" data-l="loss"><i><b></b></i><strong></strong></div>',e=>{const v=get();swing($('b',e),v,max);$('strong',e).textContent=fmt(v);e.classList.toggle('none',!v)});
+function table(o){
+  const n=o.heads.length,has=w=>o.show.includes(w),gap='<span class="void"></span>',late=(w,e)=>when(typeof e==='string'?el(e):e,o.at?.[w]);
+  const cols=[o.l||'6.2rem',...(n?[`repeat(${n},${o.c})`]:[]),...(o.formula?[o.f||'12rem']:[]),o.p||'6rem',o.q||'5.4rem',o.b||'13rem'].join(' ');
+  const t=el(`<div class="tab${n>3?' five low':o.words&&!o.big?' low words':' tall'}" style="--n:${n||1};--cols:${cols}"></div>`),total=()=>sum(o.rows.map(r=>Math.abs(o.pred(r.x)-r.paid)));
+  const line=(cls,lab,cells,formula,res)=>{const r=el(`<div class="r ${cls}"><span class="lab">${lab}</span></div>`);cells.forEach(c=>r.append(typeof c==='string'?el(c):c));if(o.formula)r.append(el(`<span class="formula">${formula}</span>`));const q=el('<div class="res"></div>');res.forEach(c=>q.append(typeof c==='string'?el(c):c));r.append(q);t.append(r);return r};
+  const over=[has('pred')?late('pred','<span class="h y">predicted</span>'):gap,has('paid')?`<span class="h x">${o.paidName}</span>`:gap,has('loss')?late('loss',`<span class="h z">loss<small>predicted − ${o.paidName}</small></span>`):gap],mine=w=>w===(o.board?'board':has('knobs')?'knobs':'heads')?over:[];   // the headings stand right above the rows
+  line('heads','',o.heads.map(h=>`<span class="head">${h}</span>`),'',mine('heads'));
+  const sumUp=()=>has('total')?show('<div class="total"></div>',e=>put(e,`<small>sum without signs</small>${o.fmt(total())}`)):gap;
+  if(has('knobs'))late('knobs',line('knobs',o.knobLab,o.heads.map((_,j)=>control({...o.ctl(j),get:()=>o.k[j],set:v=>{o.k[j]=v;o.touched?.(j)},lit:()=>o.lit?.()===j,off:()=>o.off?.(j)||false,ghost:()=>o.ghost?.(j)})),'',o.board?[gap,gap,sumUp()]:mine('knobs')));
+  if(o.board)line('','price board',o.heads.map((_,j)=>show('<span class="tile dark"></span>',e=>{e.textContent=o.board()?o.fmt(o.truth[j]):'?'})),'',mine('board'));
+  o.rows.forEach(row=>line('',row.lab,row.x.slice(0,n).map((x,j)=>`<span class="cell${x||o.words?'':' none'}">${o.cell(x,j)}</span>`),o.formula?o.formula(row):'',[
+    has('pred')?late('pred',show('<span class="tile pred" data-l="predicted"></span>',e=>{(e.lastChild||e.appendChild(document.createTextNode(''))).data=o.fmt(o.pred(row.x))})):gap,
+    has('paid')?`<span class="tile paid" data-l="${o.paidName}">${o.fmt(row.paid)}</span>`:gap,
+    has('loss')?late('loss',lossBar(()=>o.pred(row.x)-row.paid,o.max,o.fmt)):gap]));
+  t.total=total;return t;
+}
+// a knob for a price, in a graph or above a table
+const price=(j,k,h={})=>({label:'price of a '+M.goods[j],min:0,max:1000,step:50,fmt:chf,get:()=>k[j],set:v=>{k[j]=v;h.touched?.(j)},lit:()=>h.lit?.()===j,off:()=>h.off?.(j)||false,range:h.range&&(()=>h.range(j)),ghost:()=>h.ghost?.(j)});
+const DAY=['Mon','Tue','Wed','Thu','Fri'];
+const bakery=(n,rows,k,show,more={})=>table({heads:M.goods.slice(0,n).map((g,i)=>icon(i)+g+(show.includes('knobs')?' '+T(i+1):'')),rows:rows.map(i=>({lab:M.days[i],day:DAY[i],x:M.week[i].slice(0,n),paid:M.paid[i]})),k,show,
+  pred:x=>M.dot(x,k),knobLab:'francs each',paidName:'paid',fmt:chf,max:2000,truth:M.price,ctl:j=>price(j,k),
+  cell:(x,j)=>n>2||!x?x:`${x}${icon(j).repeat(x)}`,c:n>2?'5.200rem':'11rem',...more});
+const terms=({x,day})=>Hat(day)+' = '+x.map((n,j)=>n?`${num(n)} × ${T(j+1)}`:'').filter(Boolean).join(' + ');
+
+const st={root:700,cat:80,life:60,two:[200,500],week:[800,550,200,900,100],stood:600};
+const guess=(id,o)=>({...o,get:()=>st[id],set:v=>{st[id]=v}});
+
+// the square root
+function rootPic(){return show('<div class="pic" style="--w:18rem"></div>',e=>{const v=st.root,s=34,g=v/100*s,t=Math.sqrt(47)*s;let l='';for(let i=1;i<v/100;i++)l+=`<path d="M${20+i*s} 290V${290-g}M20 ${290-i*s}H${20+g}" stroke="#34DBB9"/>`;
+  put(e,`<svg viewBox="12 0 286 312" role="img" aria-label="a square with a side of ${chf(v)} m and a dashed square with an area of 47 m²"><rect x="20" y="${290-g}" width="${g}" height="${g}" fill="#CFF6EC" stroke="#0B6E5C" stroke-width="2"/>${l}<rect x="20" y="${290-t}" width="${t}" height="${t}" fill="none" stroke="#1F5FC0" stroke-width="3" stroke-dasharray="9 6"/><text x="${20+g/2}" y="309" text-anchor="middle" font-size="18" font-weight="800" fill="#8E5400">θ = ${chf(v)} m</text></svg>`)})}
+function root(o={}){
+  if(o.is)st.root=o.is;
+  const g=()=>M.root(st.root),s=i=>o.steps?i:0,box=el('<div class="scene"></div>');
+  box.append(rootPic(),graph([
+    [{id:'t',kind:'theta',sym:T(),name:'side, in m',...(o.is?{v:()=>chf(st.root)}:{ctl:guess('root',{label:'side of the square in metres',min:600,max:800,step:1,fmt:chf})})}],
+    [{id:'h',kind:'hat',from:['t'],at:s(1),name:'predicted area, in m²',sym:HAT,f:T()+'²',m:()=>`${chf(st.root)} × ${chf(st.root)}`,v:()=>chf(g().hat)},{id:'y',kind:'given',at:s(2),name:'given area, in m²',sym:Y,v:()=>'47.00'}],
+    [lost('l',['h','y'],s(3),g,chf,300)]],'root',1.22));
+  stage.append(box)}
+
+// the cat on the scales
+function scales(){return show('<div class="pic" style="--w:14.5rem"></div>',e=>{const v=st.cat,s=Math.cbrt(v/40);
+  put(e,`<svg viewBox="24 6 276 262" role="img" aria-label="a person with a cat on the scales"><rect x="70" y="240" width="180" height="22" rx="6" fill="#1B2027"/><rect x="126" y="243" width="68" height="16" fill="#DCE8FA"/><text x="160" y="256" text-anchor="middle" font-size="14" font-weight="800" fill="#15191E">74.0 kg</text><g fill="#4A545E"><circle cx="160" cy="38" r="24"/><path d="M118 176v-66a42 42 0 0 1 84 0v66zM126 176h30v64h-30zM164 176h30v64h-30z"/></g><g transform="translate(160 134) scale(${s})"><path d="M30 2c22 2 26-20 16-30" fill="none" stroke="#EFAD32" stroke-width="7" stroke-linecap="round"/><ellipse cx="4" rx="32" ry="17" fill="#EFAD32"/><circle cx="-30" cy="-10" r="14" fill="#EFAD32"/><path d="M-43-15l0-15 11 7zM-28-24l9-8 3 15z" fill="#EFAD32"/><circle cx="-35" cy="-11" r="2"/><circle cx="-26" cy="-11" r="2"/></g><path d="M122 128c10 26 66 26 76 0" fill="none" stroke="#4A545E" stroke-width="13" stroke-linecap="round"/></svg>`)})}
+function cat(){
+  const g=()=>M.cat(st.cat),box=el('<div class="scene"></div>');
+  box.append(scales(),graph([
+    [{id:'t',kind:'theta',sym:T(),name:'the cat, in kg',ctl:guess('cat',{label:'weight of the cat in kilograms',min:5,max:200,step:5,fmt:one})}],
+    [{id:'y1',kind:'part',from:['t'],at:1,name:'the cat, in kg',sym:P(1),f:T(),v:()=>one(g().y1)},{id:'y2',kind:'part',from:['t'],at:2,name:'you, in kg',sym:P(2),f:`${T()} + ${num(66)}`,m:()=>`${one(st.cat)} + 66`,v:()=>one(g().y2)}],
+    [{id:'h',kind:'hat',from:['y1','y2'],at:3,name:'together, in kg',sym:HAT,f:`${P(1)} + ${P(2)}`,m:()=>`${one(g().y1)} + ${one(g().y2)}`,v:()=>one(g().hat)},{id:'y',kind:'given',at:4,name:'the scales, in kg',sym:Y,v:()=>'74.0'}],
+    [lost('l',['h','y'],5,g,one,200)]],'tight',1.09));
+  stage.append(box)}
+
+const catSays=()=>{const g=M.cat(st.cat);return g.loss?`The loss is ${HAT} − ${Y}. The prediction is ${one(Math.abs(g.loss))} kg too ${g.loss>0?'high':'low'}. Turn the knob until the loss is 0.`:`The loss is 0: the cat weighs ${short(g.y1)} kg and you weigh ${short(g.y2)} kg.`};
+
+// the age of Diophantus: the six sentences of the riddle stand there from the start
+const LIFE=[['He was a child for one sixth of his life.',6],['Then he was a youth for one twelfth of his life.',12],['After one more seventh of his life he married.',7],['Five years later his son was born.'],['The son lived at home for half of his father’s life.',2],['The son moved out four years ago.']];
+const short=v=>one(v).replace('.0','');
+function strips(){return show('<div class="strips"><div class="age"></div><div class="parts"></div><div class="gap"></div><div class="years"></div></div>',e=>{
+  const g=M.life(st.life),pc=v=>(v/11.6).toFixed(3)+'%',n=Math.min(6,step),near=1160*2.4*parseFloat(getComputedStyle(e).fontSize)/(e.clientWidth||1080);let x=0,last=-1e9,parts='',years='';
+  g.p.slice(0,n).forEach((p,i)=>{parts+=`<span style="left:${pc(x)};width:${pc(p)}">y${sub(i+1)}</span>`;x+=p;if(x-last>near){years+=`<span style="left:${pc(x)}">${short(x)}</span>`;last=x}});
+  put(e.children[0],`<span style="left:0;width:${pc(g.y)}">his age today, θ = ${st.life} years</span>`);put(e.children[1],parts);put(e.children[3],years);
+  put(e.children[2],step>8?`<span style="left:${pc(Math.min(g.hat,g.y))};width:${pc(Math.abs(g.loss))}"></span>`:'')})}
+function life(){
+  const g=()=>M.life(st.life),fixed=[0,0,0,5,0,4];
+  stage.append(graph([
+    [{id:'t',kind:'theta',sym:T(),name:'his age today',ctl:guess('life',{label:'his age today in years',min:40,max:110,step:1,fmt:String})}],
+    {cls:'bundle',nodes:LIFE.map(([name,by],i)=>({id:'y'+i,kind:'part flat',early:true,from:by?['t']:[],at:i+1,name,sym:P(i+1),f:by?`${T()} ÷ ${num(by)}`:num(fixed[i]),m:by&&(()=>`${st.life} ÷ ${by}`),v:()=>one(g().p[i])}))},
+    [{id:'h',kind:'hat',from:LIFE.map((_,i)=>'y'+i),at:7,name:'all six stages, in years',sym:HAT,f:[1,2,3].map(P).join(' + ')+'<br>&nbsp;&nbsp;+ '+[4,5,6].map(P).join(' + '),m:()=>{const p=g().p.map(one);return p.slice(0,3).join(' + ')+'<br>&nbsp;&nbsp;+ '+p.slice(3).join(' + ')},v:()=>one(g().hat)},{id:'y',kind:'given',under:'t',at:8,name:'his age, in years',sym:Y,f:T(),v:()=>one(g().y)}],
+    [lost('l',['h','y'],9,g,one,60)]],'life'),strips())}
+const years=by=>`${st.life} ÷ ${by} = ${short(M.half(10*st.life/by))} years`;
+const lifeSays=()=>{const v=M.life(st.life).loss;return v?`The six stages are ${one(Math.abs(v))} years ${v>0?'longer':'shorter'} than his life. Turn the knob until the loss is 0.`:`The loss is 0: Diophantus is ${st.life} years old.`};
+
+// a purchase in the bakery, from the prices to the loss. Two purchases stand in two lanes, and no name comes twice: y1 and y2 belong to Monday, y3 and y4 to Tuesday, y hat, y and the loss carry the day
+const buys=(d,k,s,two)=>{                                                                             // s: the steps of the two totals, y hat, y, loss
+  const x=M.week[d].slice(0,2),g=()=>M.buy(x,k,M.paid[d]),f=two?' flat':'',day=two?DAY[d]:'',its=(a,b)=>two?M.days[d]+a:b,i=2*d+1;
+  return[x.map((n,j)=>({id:`y${j}${d}`,kind:'part'+f,from:['t'+j],at:s[j],name:its(`’s ${M.goods[j]}s`,`total price, ${M.goods[j]}s`),icon:!two&&icon(j).repeat(n),sym:P(i+j),f:`${num(n)} × ${T(j+1)}`,m:two?0:()=>`${n} × ${chf(k[j])}`,v:()=>chf(g().p[j])})),
+    [{id:'h'+d,kind:'hat'+f,from:['y0'+d,'y1'+d],at:s[2],name:its(', predicted','total, predicted'),sym:Hat(day),f:`${P(i)} + ${P(i+1)}`,m:two?0:()=>g().p.map(chf).join(' + '),v:()=>chf(g().hat)},{id:'p'+d,kind:'given'+f,at:s[3],name:its(', paid','total, paid'),sym:Giv(day),v:()=>chf(M.paid[d])}],
+    [lost('l'+d,['h'+d,'p'+d],s[4],g,chf,1500,day)]]};
+const prices=(k,s,h,board)=>[0,1].map(j=>({id:'t'+j,kind:'theta',at:s[j],sym:T(j+1),name:'price of a '+M.goods[j],icon:icon(j),ctl:price(j,k,h),board:board&&(()=>board()&&chf(M.price[j]))}));
+const monday=(k,o={})=>graph([prices(k,o.steps?[0,2]:[0,0],o.h,o.board),...buys(0,k,o.steps?[1,3,4,5,6]:[0,0,0,0,0])],o.cls||'prices',o.size||1.08);
+const both=()=>graph([prices(st.two,[0,0]),{lanes:[0,1].map(d=>({day:M.days[d]+'<i></i>'+M.week[d].slice(0,2).map((n,j)=>icon(j).repeat(n)).join('<i></i>'),cols:buys(d,st.two,d?[1,2,3,4,5]:[0,0,0,0,0],true)}))}],'two',1.03);
+const mondaySays=()=>{const v=M.buy([3,1],st.two,1500).loss;return v?`The loss is ${HAT} − ${Y}. The predicted total is CHF ${chf(Math.abs(v))} too ${v>0?'high':'low'}.`:'The loss is 0: the predicted total is what you paid.'};
+const dice=(k,ok,done)=>{const b=el('<button class="btn">New random numbers</button>');b.onclick=()=>{do for(let j=0;j<k.length;j++)k[j]=50*Math.floor(Math.random()*17);while(!ok());done?.();refresh()};return b};
+const found=new Set();
+function turnMonday(){stage.append(monday(st.two),show('<div class="chips"></div>',e=>{if(M.dot([3,1],st.two)===1500)found.add(st.two.map(chf).join(' and '));put(e,found.size?'<b>Loss 0:</b>'+[...found].map(x=>`<span>${x}</span>`).join(''):'')}))}
+function reveal(make,k){let open=false;const t=make(()=>open),b=el('<button class="btn main">Turn the price board round</button>');b.onclick=()=>{open=true;refresh()};
+  stage.append(t);const r=el('<div class="row" style="margin-top:.3rem"></div>');r.append(b,dice(k,()=>t.total()>0,()=>{open=false}));stage.append(r)}
+
+// the computer, and the participant in its place
+const LINES=[['Start with random parameters',0],['For every parameter:',0],['move it a bit left, read the loss',1],['move it a bit right, read the loss',1],['leave it where the loss is closest to 0',1],['Repeat until the loss gets no closer to 0',0]];
+const card=line=>show(`<ol class="code">${LINES.map(([t,i])=>`<li class="${i?'in':''}">${t}</li>`).join('')}</ol>`,e=>[...e.children].forEach((x,i)=>x.classList.toggle('on',i+1===line())));
+const trial=f=>show('<div class="trial"></div>',e=>{const t=f();e.style.visibility=t?'visible':'hidden';if(t?.msg)put(e,`<p>${t.msg}</p>`);else if(t||!e.firstChild)put(e,!t?'<h2>.</h2><div>.<b>.</b></div>':`<h2>${t.name}</h2>`+['left','before','right'].map((w,i)=>`<div class="${t.here===i?'here':''}">${w}<b>${t.v[i]??'?'}</b></div>`).join(''))});
+// the sum of the losses without signs at the start and after every round, a bar each; several runs side by side; a dashed line to compare with
+const bars=(runs,o)=>show(`<div class="bars" style="--h:${o.h}">${o.slots.map(s=>`<span style="--slots:${s}"></span>`).join('')}<div class="mark"><span></span></div></div>`,e=>{
+  const h=runs(),mark=o.mark?.();
+  o.slots.forEach((_,i)=>put(e.children[i],(h[i]||[]).map((v,r)=>`<b style="height:${Math.max(v?1.5:0,Math.min(100,100*v/(o.top||h[0][0])))}%" title="${r?'round '+r:'start'}: ${o.fmt(v)}"></b>`).join('')));
+  const m=e.lastElementChild;m.hidden=!mark;if(mark){m.style.bottom=100*mark[0]/o.top+'%';put(m.firstChild,mark[1])}});
+function machine(o){                                                                                   // with buttons: Run, Step, Round. o: k, total, names, last, starts
+  let g=null,ev=null,h=[o.total()],timer=0,seen=[],end=false;
+  const halt=()=>{clearInterval(timer);timer=0},fresh=()=>{halt();g=null;ev=null;end=false;h=[o.total()]};
+  const next=()=>{if(end)return;g??=M.rule(o.k,o.total,50,...M.ends(o.k.length));const r=g.next();if(r.done){end=true;ev={line:0,j:-1};halt();return}ev=r.value;
+    if(ev.line===3)seen=[o.total(),null,null];if(ev.line===4)seen[2]=o.total();if(ev.line<5){const v=o.k[ev.j];o.k[ev.j]=ev.old;seen[1]=o.total();o.k[ev.j]=v}if(ev.line===6)h.push(o.total())};
+  const hooks={lit:()=>ev?ev.j:-1,ghost:j=>ev&&ev.j===j?ev.old:undefined,touched:fresh};
+  const p=el('<div class="panel"></div>'),r=el('<div class="row"></div>'),btn=(t,f,c='')=>{const b=el(`<button class="btn ${c}">${t}</button>`);b.onclick=()=>{f();refresh()};r.append(b);return b};
+  const run=btn('Run',()=>{if(timer)return halt();if(end)fresh();timer=setInterval(()=>{next();refresh()},60)},'main');live.push(()=>{run.textContent=timer?'Pause':'Run'});
+  btn('Step',()=>{halt();next()});btn('Round',()=>{halt();do next();while(ev.line!==6&&!end)});btn('Random',()=>{o.random();fresh()});
+  p.append(r,card(()=>ev?ev.line:1),trial(()=>ev&&ev.line>2&&ev.line<6?{name:o.names[ev.j],v:seen.map(x=>x==null?null:chf(x)),here:o.k[ev.j]<ev.old?0:o.k[ev.j]>ev.old?2:1}:end?{msg:o.last()}:null),
+    bars(()=>[h],{h:'3.250rem',slots:[20],fmt:chf}),show('<p class="quiet"></p>',e=>{e.textContent=`the sum after every round, ${h.length-1} round${h.length===2?'':'s'}`}));
+  stop=halt;return{p,hooks};
+}
+function byHand(o){                                                                                    // the participant follows the lines. o.loss: with its sign
+  const far=()=>Math.abs(o.loss()),s={j:0,old:o.k[0],seen:{},before:far(),end:false,msg:''},see=()=>{s.seen[o.k[s.j]]=o.loss();st.stood=s.old};see();
+  const range=()=>[Math.max(0,s.old-50),Math.min(1000,s.old+50)],line=()=>{const[a,b]=range();return s.end?0:!(a in s.seen)?3:!(b in s.seen)?4:5};
+  const hooks={lit:()=>s.end?-1:s.j,off:j=>s.end||j!==s.j,range,ghost:j=>j===s.j&&!s.end?s.old:undefined,touched:()=>{see();s.msg=''}};
+  const go=()=>{if(line()<5)s.msg='Try both sides first.';else if(far()>Math.min(...Object.values(s.seen).map(Math.abs)))s.msg='At another place the loss is closer to 0.';
+    else{s.msg='';s.j++;if(s.j===o.k.length){s.j=0;if(!far()||far()===s.before)s.end=true;s.before=far()}s.old=o.k[s.j];s.seen={};see()}refresh()};
+  const p=el('<div class="panel"></div>'),r=el('<div class="row"></div>'),b=el(`<button class="btn main">${o.k.length>1?'Next parameter':'Repeat'}</button>`),again=el('<button class="btn">Start again</button>');b.onclick=go;again.onclick=()=>draw();r.append(b,again);
+  live.push(()=>{b.disabled=s.end});
+  p.append(card(line),trial(()=>s.end?null:{name:o.names[s.j],v:[s.old-50,s.old,s.old+50].map(v=>v in s.seen?chf(s.seen[v]):null),here:o.k[s.j]<s.old?0:o.k[s.j]>s.old?2:1}),r,show('<p></p>',e=>{e.textContent=s.end?o.last:s.msg}));
+  return{p,hooks,end:()=>s.end};
+}
+const beside=(cls,...e)=>{const d=el(`<div class="${cls}"></div>`);d.append(...e);stage.append(d);return d};
+function handOne(){
+  const k=[600],g=()=>M.buy([3],k,1350),h=byHand({k,loss:()=>g().loss,names:['a coffee'],last:'The loss is 0. Finished.'});
+  beside('pair',graph([[{id:'t',kind:'theta',sym:T(),name:'price of a coffee',icon:icon(0),ctl:price(0,k,h.hooks),board:()=>h.end()&&chf(450)}],
+    [{id:'h',kind:'hat',from:['t'],name:'total, predicted',icon:icon(0).repeat(3),sym:HAT,f:`${num(3)} × ${T()}`,m:()=>`3 × ${chf(k[0])}`,v:()=>chf(g().hat)},{id:'y',kind:'given',name:'total, paid',sym:Y,v:()=>'13.50'}],
+    [lost('l',['h','y'],0,g,chf,1500)]],'tight',1.3),h.p)}
+function handTwo(){const k=[200,500],h=byHand({k,loss:()=>M.buy([3,1],k,1500).loss,names:['a coffee','a croissant'],last:'The loss is 0. But the price board says something else: one purchase is not enough.'});beside('pair',monday(k,{cls:'tight',size:.97,h:h.hooks,board:h.end}),h.p)}
+function weekRun(){let open=false;const k=st.week,total=()=>M.off(M.week,M.paid,k);if(!total())[800,550,200,900,100].forEach((v,j)=>{k[j]=v});
+  const m=machine({k,total,names:M.goods,last:()=>{open=true;return total()?'No turn helps any more. The sum is '+chf(total())+'.':'No turn helps any more: all five losses are 0.'},random(){open=false;do for(let j=0;j<5;j++)k[j]=50*Math.floor(Math.random()*17);while(!total())}});
+  beside('pair',bakery(5,[0,1,2,3,4],k,'knobs paid pred loss total',{l:'5.800rem',c:'4.700rem',p:'5rem',q:'4.700rem',b:'8rem',board:()=>open&&!total(),...m.hooks,ctl:j=>price(j,k,m.hooks)}),m.p)}
+
+// the computer alone, without buttons: it starts when its step comes, turns a knob per tick, and stops by itself
+function alone(o){                                                                                     // o: at, k, loss, total, starts, ms, bit, lo, hi, until (stop at 0)
+  let timer=0,h=[],on=false,lit=-1;
+  const begin=i=>{o.starts[i].forEach((v,j)=>{o.k[j]=v});h[i]=[o.total()]},reset=()=>{clearTimeout(timer);h=[];lit=-1;begin(0)};
+  const play=i=>{
+    begin(i);const g=M.rule(o.k,()=>o.loss(o.k),o.bit,o.lo,o.hi,1),more=i+1<o.starts.length;
+    const turn=()=>{for(;;){const n=g.next();if(n.done)return false;if(n.value.line===5){lit=n.value.j;return true}if(n.value.line===6){h[i].push(o.total());if(o.until&&!o.total())return false}}};
+    const next=()=>{const go=turn();if(!go)lit=-1;refresh();if(go)timer=setTimeout(next,o.ms[i]);else if(more)timer=setTimeout(()=>play(i+1),900)};
+    if(calm){while(turn());lit=-1;if(more)play(i+1)}else timer=setTimeout(next,i?0:700)};
+  reset();stop=()=>clearTimeout(timer);
+  onStep.push(s=>{if(s>=o.at){if(!on){on=true;play(0)}}else if(on){on=false;reset()}});
+  return{h:()=>h,lit:()=>lit};
+}
+const result=(run,total,o)=>{const p=when(el('<div class="result"><h2>sum without signs, in francs</h2></div>'),o.at);p.append(show('<p class="now"></p>',e=>{const v=total();put(e,fr(v));e.classList.toggle('none',!v)}),bars(run.h,{h:o.h,top:o.top,slots:o.slots,mark:o.mark,fmt:fr}),el(`<div class="names">${o.names.map((t,i)=>`<span style="--slots:${o.slots[i]}">${t}</span>`).join('')}</div>`));return p};
+
+// the flats: one set of knobs, then the network
+const TH=['ground','1st','2nd','3rd','4th','5th'];
+const flatTable=o=>table({rows:M.flats.map((x,i)=>({lab:o.lab?o.lab(x):'flat '+(i+1),x,paid:M.rents[i]})),heads:[],paidName:'rent',fmt:fr,max:500,words:true,cell:(x,j)=>j===0?x:j===1?TH[x]:x?'yes':'no',...o});
+const rentKnob=(j,k)=>({label:['price of a room','price of a floor','price of the lift'][j],min:j?-300:0,max:j?300:1000,step:1,fmt:fr,locked:true,get:()=>k[j]});
+const sixFlats=()=>stage.append(flatTable({heads:['rooms','floor','lift'],k:[],show:'paid',pred:()=>0,big:true,l:'5rem',c:'9rem',p:'1rem',q:'8rem',b:'1rem'}));
+function oneFlat(){                                                                                    // flat 2 with one set of knobs, at the start of the first attempt
+  const k=M.three[0],x=M.flats[1],g=()=>M.buy(x,k,M.rents[1]);
+  stage.append(graph([
+    [0,1,2].map(j=>({id:'t'+j,kind:'theta',at:2*j,sym:T(j+1),name:rentKnob(j,k).label,ctl:rentKnob(j,k)})),
+    x.map((n,j)=>({id:'y'+j,kind:'part',from:['t'+j],at:2*j+1,name:['3 rooms','4th floor','lift: yes'][j],sym:P(j+1),f:`${num(n)} × ${T(j+1)}`,m:()=>`${n} × ${fr(k[j])}`,v:()=>fr(g().p[j])})),
+    [{id:'h',kind:'hat',from:['y0','y1','y2'],at:6,name:'predicted rent',sym:HAT,f:[1,2,3].map(P).join(' + '),m:()=>plus(g().p,fr),v:()=>fr(g().hat)},{id:'y',kind:'given',at:7,name:'rent',sym:Y,v:()=>fr(M.rents[1])}],
+    [lost('l',['h','y'],8,g,fr,1000)]],'rent',1))}
+function oneSet(){
+  const k=[],total=()=>M.off(M.flats,M.rents,k),run=alone({at:0,k,loss:total,total,starts:M.three,ms:[110,60,60],bit:50,lo:M.low,hi:M.high});
+  const t=flatTable({heads:['rooms','floor','lift'].map((x,i)=>x+' '+T(i+1)),k,show:'knobs paid pred loss',pred:x=>M.dot(x,k),knobLab:'francs',lit:run.lit,l:'4.200rem',c:'6.400rem',b:'9rem',ctl:j=>rentKnob(j,k)});
+  beside('runs',t,result(run,total,{h:'15rem',top:2400,slots:[17,15,11],names:['first attempt','second','third'],mark:()=>step>0&&[400,'400']}))}
+const house=(name,by)=>`<div class="house"><p>${name}</p><svg viewBox="0 0 200 40" aria-hidden="true"><path d="M2 40L100 3 198 40z" fill="#1B2027"/></svg>${[4,3,2,1,0].map(f=>`<div class="floor"><span>${TH[f]}</span><b>${fr(1500+by*f)}</b></div>`).join('')}</div>`;
+const torn=()=>stage.append(el(`<div class="houses" role="img" aria-label="Rents of a flat with 3 rooms: without a lift 50 francs less for every floor, with a lift 50 francs more">${house('without a lift',-50)}<div class="torn"><svg viewBox="-84 -62 168 118"><path d="${arc(-135,135,42)}" fill="none" stroke="#C9D1D8" stroke-width="9" stroke-linecap="round"/><path d="${arc(-62,0,42)}${arc(0,62,42)}" fill="none" stroke="#EC4B7C" stroke-width="9"/><circle r="31" fill="#1B2027"/><g stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M0-13V-27" transform="rotate(-62)"/><path d="M0-13V-27" transform="rotate(62)"/></g><g font-size="17" font-weight="900" fill="#B42A5E"><text x="-48" y="-28" text-anchor="end">−50</text><text x="48" y="-28">+50</text></g></svg>one knob<br>for the floor</div>${house('with a lift',50)}</div>`));
+const SET=['A','B','C'];
+function sets(k,o={}){                                                                                 // sets A, B and C with three knobs each, a special operation after each, set D with a knob for each of the three results, in francs; `flat`: one flat with its numbers, step by step
+  const three=[0,1,2],at=(m,n)=>o.flat?m?m+2:n:0,late=o.flat?5:0,c=(j,label,fmt)=>control({label,min:-5120,max:5120,step:128,small:true,locked:true,fmt,get:()=>k[j],lit:()=>o.lit?.()===j}),sym=i=>o.flat?` <span>${T(i)}</span>`:'';
+  return{keep:[
+    three.map(m=>({id:'s'+m,kind:'theta set',at:at(m,0),make(e){e.append(el(`<p class="name">set ${SET[m]}</p>`));const r=el('<div class="three"></div>');['rooms','floor','lift'].forEach((t,i)=>{const q=el(`<div>${t}${sym(SET[m]+(i+1))}</div>`);q.append(c(4*m+i,`set ${SET[m]}, ${t}`,tenth));r.append(q)});e.append(r)}})),
+    three.map(m=>({id:'o'+m,kind:'op',from:['s'+m],at:at(m,1),make(e){e.textContent='special operation'}})),
+    ...(o.flat?[three.map(m=>({id:'m'+m,kind:'part mini',from:['o'+m],at:at(m,2),make(e){e.append(el(`<div>${P(SET[m])}</div>`),show('<p class="v"></p>',x=>put(x,tenth(M.mid(k,o.flat,m)))))}}))]:[]),
+    {cls:'last',at:late,nodes:three.map(m=>({id:'k'+m,kind:'theta one',from:[(o.flat?'m':'o')+m],at:late,make(e){if(o.flat)e.append(el(`<div>${T('D'+(m+1))}</div>`));e.append(c(4*m+3,'set D, for set '+SET[m],v=>fr(v/12.8)))}}))}]};
+}
+function severalSets(){
+  const k=M.first,f=M.flats[1],hat=M.netRent(k,f),g=()=>({hat,y:M.rents[1],loss:hat-M.rents[1]}),part=[0,1,2].map(m=>{const a=k[4*m+3]/12.8;return(m?a<0?' − ':' + ':'')+fr(Math.abs(a))+' × '+tenth(M.mid(k,f,m))}),two=(a,b,c)=>`${a}${b}<br>&nbsp;${c}`;
+  stage.append(el('<p class="key phone" data-at="1">special operation</p>'),graph([sets(k,{flat:f}),[{id:'h',kind:'hat',from:['k0','k1','k2'],at:6,name:'predicted rent',sym:HAT,f:two(`${T('D1')} × ${P('A')}`,` + ${T('D2')} × ${P('B')}`,` + ${T('D3')} × ${P('C')}`),m:()=>two(...part),v:()=>fr(hat)},{id:'y',kind:'given',at:7,name:'rent',sym:Y,v:()=>fr(g().y)}],[lost('l',['h','y'],8,g,fr,1000)]],'net',1.03))}
+function training(){
+  const k=[],total=()=>M.netTotal(k),run=alone({at:0,k,loss:M.netSquares,total,starts:[M.first],ms:[16],bit:256,lo:Array(12).fill(-5120),hi:Array(12).fill(5120),until:true});
+  const left=el('<div></div>');left.append(graph([sets(k,{lit:run.lit})],'net many'),el('<p class="key">special operation</p>'));
+  beside('runs three',left,flatTable({k,show:'paid pred loss',pred:x=>M.netRent(k,x),lab:([r,f,l])=>`${r} rooms, ${TH[f]}${l?', lift':''}`,l:'10.400rem',p:'4.900rem',q:'4.600rem',b:'7rem'}),
+    result(run,total,{h:'15rem',top:4774,slots:[46],names:['a bar for every round'],mark:()=>[400,'one set of knobs: 400']}))}
+
+// scenes without a calculation
+const wedge=n=>{let o='',x=0;for(let i=0;i<Math.floor(n/10);i++){o+=`<path d="M${x+7} 0l-7 6 7 6"/>`;x+=8}for(let i=0;i<n%10;i++){o+=`<path d="M${x} 0h7l-3.500 5zM${x+3.500} 5v8"/>`;x+=8}return[o,x+7]};
+function tablet(){let t='',x=0;for(const n of[1,24,51,10]){const[a,w]=wedge(n);t+=`<g transform="translate(${x} 0)">${a}</g>`;x+=w}
+  stage.append(el(`<svg viewBox="0 0 330 330" style="display:block;margin:0 auto;width:min(100%,27rem)" role="img" aria-label="a round clay tablet with a square and its diagonals"><path d="M165 12c94-4 150 60 152 148 3 92-58 156-150 158C74 320 12 262 12 168 11 76 70 15 165 12z" fill="#CDA878" stroke="#8A6A45" stroke-width="5"/><g fill="none" stroke="#5E4527" stroke-width="3" stroke-linejoin="round"><path d="M165 52L278 165 165 278 52 165zM165 52v226M52 165h226"/><g transform="translate(${165-x/2} 144)" stroke-width="2.200">${t}</g><g transform="translate(92 88) rotate(-45)" stroke-width="2.200">${wedge(30)[0]}</g></g></svg>`))}
+const area=()=>stage.append(el('<svg viewBox="0 0 310 300" style="display:block;margin:0 auto;width:min(100%,25rem)" role="img" aria-label="a square with an area of 47 m² and an unknown side"><rect x="40" y="20" width="233" height="233" fill="#DCE8FA" stroke="#1F5FC0" stroke-width="3"/><text x="156" y="152" text-anchor="middle" font-size="46" font-weight="900" fill="#1F5FC0">47 m²</text><text x="156" y="288" text-anchor="middle" font-size="30" font-weight="900" fill="#8E5400">? m</text></svg>'));
+const method=()=>stage.append(el(`<table class="steady"><tr><th class="k">guess θ, in m</th><th>${HAT} = ${T()}², in m²</th><th>${Los()} = ${HAT} − ${Y}</th></tr>${[7,6.8,6.9,6.86,6.856].map(g=>{const f=v=>v.toFixed(g===6.856?3:2).replace('-','−');return`<tr><td class="k"><b>${g}</b></td><td class="y"><b>${f(g*g)}</b></td><td class="z"><b>${f(g*g-47)}</b></td></tr>`}).join('')}</table>`));
+const large=()=>stage.append(el(`<div class="large"><div>Our network<b>12 parameters</b></div><div>Apertus<b>70,000,000,000 parameters</b></div><p>One parameter a second: one single round would take ${fr(100*Math.round(70e9/(365.25*864e4)))} years.<br>On Alps, the whole training took about three months.</p></div>`));
+const end=()=>stage.append(el(`<ol class="end"><li><b class="k">Guess.</b><span>Every parameter ${T()} starts at a random number.</span></li><li><b class="z">Check.</b><span>From the parameters follows the prediction ${HAT}. The loss is the difference ${HAT} − ${Y}.</span></li><li><b class="k">Correct.</b><span>Every parameter moves a bit in the direction in which the loss gets closer to 0. Again and again.</span></li><li><b>Training</b><span>A computer does this with billions of parameters.</span></li></ol>`));
+
+const PARTS=['The square root','Puzzles','The bakery','The computer','The flats','Summary'];
+// the tasks: what is given and, in bold, what is asked. A task stays on the screen as long as its example lasts
+const bits=()=>`from ${chf(st.stood)} first to ${chf(st.stood-50)}, then to ${chf(st.stood+50)}`;                 // where the lit knob stood, a bit to the left, a bit to the right
+const ONE='What does one coffee cost, and what does one croissant cost?',FLAT2='Flat 2 has three rooms, is on the 4th floor and has a lift. Its rent is 1,700 francs a month.';
+const TASK={
+  root:'A square has an area of 47 m². <b>How long is its side, in metres?</b>',
+  cat:'You step on the scales with your cat in your arms. The scales show 74 kg. <br>You weigh 66 kg more than the cat. <b>How many kilograms does the cat weigh?</b>',
+  life:'A riddle from ancient Greece, retold. Six stages make up the life of Diophantus, from his birth until today. <b>How old is he today?</b>',
+  monday:`On Monday you buy three coffees and one croissant, and pay CHF 15.00 in total. <br><b>${ONE}</b>`,
+  both:`Monday: three coffees and one croissant, CHF 15.00. Tuesday: one coffee and four croissants, CHF 10.50. <br>The prices are the same on both days. <b>${ONE}</b>`,
+  table:`All prices are in francs, and the same on both days. <b>${ONE}</b>`,
+  week:'Five products, five purchases. All prices are in francs, and the same every day. <b>What does each product cost?</b>',
+  three:'Three coffees cost CHF 13.50 together. <b>What does one coffee cost?</b>',
+  flats:'Six flats. Given are the number of rooms, the floor, whether there is a lift, and the rent in francs a month. <br><b>How does the rent follow from the rooms, the floor and the lift?</b>',
+  flat:`${FLAT2} <br><b>Which price of a room, of a floor and of a lift fits this rent, and the rents of the other five flats?</b>`,
+  rooms:'<b>Which price of a room, of a floor and of a lift fits the rents of all six flats?</b>',
+  net:FLAT2,
+  twelve:'<b>Which twelve numbers fit the rents of all six flats?</b>'
+};
+// a scene: its part, its title, its sentence or its steps with a sentence each, what it shows, its task
+const S=[
+ [0,'A clay tablet','About 1800 BC, Babylonian scribes wrote square roots on clay tablets. How did they find them?',tablet],
+ [0,'The square root of 47','The side times itself gives the area. The side is called the square root of 47. What is your guess?',area,TASK.root],
+ [0,'First guess: 7',[
+   `We call the guess ${T()}, the Greek letter theta. Here it is the side of the square. We start with 7 m.`,
+   `From the guess follows a prediction, ${HAT}: say y hat. A square with this side has an area of 7 × 7 = 49 m².`,
+   `${Y} is the number that is given: the area of 47 m².`,
+   `The loss is the difference ${HAT} − ${Y}: 49 − 47 = 2. The predicted area is 2 m² too large.`],()=>root({is:700,steps:true}),TASK.root],
+ [0,'Second guess: 6.8','Now the predicted area is too small, and the loss has a minus sign: 46.24 − 47 = −0.76. If the guess is right, the loss is 0.',()=>root({is:680}),TASK.root],
+ [0,'Your turn','Turn the knob until the loss is as close to 0 as possible. With a minus sign the area is too small, without one it is too large.',()=>{st.root=680;root();if(mode==='knob')stage.append(el('<p class="note quiet">Drag the knob round, scroll over it, or press − and +.</p>'))},TASK.root],
+ [0,'Guess, check, correct','No formula for the answer: a guess, a check, a better guess. About 3,500 years ago, Egyptian scribes solved puzzles in this way.',method,TASK.root],
+ [1,'How heavy is the cat?',[
+   `${T()} is our guess: the weight of the cat. Many people say 8 kg at once, because 74 − 66 = 8.`,
+   `${P(1)} is the weight of the cat: the guess itself.`,
+   ()=>`${P(2)} is your weight, 66 kg more than the cat: ${one(st.cat)} + 66 = ${one(M.cat(st.cat).y2)} kg.`,
+   ()=>`The prediction ${HAT} is both weights together. The scales would show ${one(M.cat(st.cat).hat)} kg.`,
+   `${Y} is the number that is given: the scales show 74 kg.`,
+   catSays],cat,TASK.cat],
+ [1,'How old is Diophantus?',[
+   ()=>`${T()} is our guess: the age of Diophantus today, in years. Here it is ${st.life}.`,
+   ()=>`One sixth of his life is his age divided by 6: ${years(6)}.`,
+   ()=>`One twelfth of his life is his age divided by 12: ${years(12)}.`,
+   ()=>`One seventh of his life is his age divided by 7: ${years(7)}.`,
+   'These 5 years are given. They do not depend on the guess.',
+   ()=>`Half of his life is his age divided by 2: ${years(2)}.`,
+   'These 4 years are given too. They do not depend on the guess either.',
+   `The prediction ${HAT} is the sum of the six stages.`,
+   `The six stages are his whole life until today, so their sum must be his age: here ${Y} is ${T()} itself.`,
+   lifeSays],life,TASK.life],
+ [2,'One purchase','On Monday you buy three coffees and one croissant in a bakery.',()=>stage.append(bakery(2,[0],st.two,'',{c:'13rem',p:'0',q:'0',b:'3rem'}))],
+ [2,'What you paid','The three coffees cost the same. Your banking app shows only the total.',()=>stage.append(bakery(2,[0],st.two,'paid',{c:'13rem',p:'0',q:'7rem',b:'3rem'}),el('<div class="bank"><span>Monday<br><b>Bakery</b></span><b>CHF 15.00</b></div>')),TASK.monday],
+ [2,'From the prices to the loss',[
+   `We guess the price of one coffee, ${T(1)}, in francs: a knob that starts at a random number. Such a number is called a parameter.`,
+   `${P(1)} is the total price of the coffees: three times the price of one.`,
+   `We guess the price of one croissant, ${T(2)}: the second parameter.`,
+   `${P(2)} is the total price of the croissants. On Monday you bought only one.`,
+   `The prediction ${HAT} is the total of the whole purchase.`,
+   `${Y} is the number that is given: the CHF 15.00 that you paid.`,
+   mondaySays],()=>stage.append(monday(st.two,{steps:true})),TASK.monday],
+ [2,'Your turn','Turn the knobs until the loss is 0. Has your neighbour found the same prices?',turnMonday,TASK.monday],
+ [2,'A second purchase',[
+   `Several pairs of prices fit Monday, so here is a second purchase, on Tuesday. ${Hat('Mon')}, ${Giv('Mon')} and ${Los('Mon')} belong to Monday.`,
+   `The same two knobs hold for Tuesday. ${P(3)} is the price of its one coffee.`,
+   `${P(4)} is the total price of its four croissants.`,
+   `${Hat('Tue')} is the predicted total of Tuesday.`,
+   `${Giv('Tue')} is given: the CHF 10.50 that you paid on Tuesday.`,
+   'Two purchases, two losses. Turn the knobs until both are 0.'],()=>stage.append(both()),TASK.both],
+ [2,'Your turn','The same two purchases in a table, a row for each day. Turn the knobs until both losses are 0.',()=>reveal(open=>bakery(2,[0,1],st.two,'knobs paid pred loss',{board:open,formula:terms,f:'13.800rem',c:'9.500rem',b:'12rem'}),st.two),TASK.table],
+ [2,'A whole week','A row is a day: what you bought, and what you paid. Turn the five knobs until all five losses are 0.',()=>reveal(open=>bakery(5,[0,1,2,3,4],st.week,'knobs paid pred loss',{board:open,formula:terms,f:'13.800rem',c:'4.900rem',b:'11rem'}),st.week),TASK.week],
+ [3,'The computer does this for you','It turns one knob after the other, a bit at a time, and reads the loss.',()=>{const c=card(()=>0);c.classList.add('big');stage.append(c)}],
+ [3,'You are the computer: one product',()=>`Follow the lit line. A bit is 50 rappen: ${bits()}.`,handOne,TASK.three],
+ [3,'You are the computer: two products',()=>`The same rule, one knob after the other. A bit is 50 rappen: ${bits()}.`,handTwo,TASK.monday],
+ [3,'The computer does the week','The computer adds up the five losses without their signs and makes this sum smaller. With the signs, too much and too little would cancel out.',weekRun,TASK.week],
+ [4,'What does a flat cost?','The ground floor counts as floor 0. A lift counts as 1, no lift as 0.',sixFlats,TASK.flats],
+ [4,'One set of knobs',[
+   `${T(1)} is our guess for the price of a room, in francs a month. The knobs start at random numbers.`,
+   `${P(1)} is the price of the three rooms: three times the price of one.`,
+   `${T(2)} is our guess for the price of a floor: what every floor above the ground adds to the rent.`,
+   `${P(2)} is the price of the four floors above the ground: four times the price of one.`,
+   `${T(3)} is our guess for the price of the lift. At −300, a lift makes the flat cheaper.`,
+   `${P(3)} is the price of the lift: this flat has one, so it counts once.`,
+   `The prediction ${HAT} is the sum: the rent according to these three prices.`,
+   `${Y} is the number that is given: the rent of 1,700 francs.`,
+   `The predicted rent is 350 francs too low. The other five flats have the same knobs, and a loss each.`],oneFlat,TASK.flat],
+ [4,'The computer turns the three knobs',[
+   'The same rule. The computer adds up the six losses without their signs. It tries three times, each time from other random numbers.',
+   'The sum never reaches 0. It stops at 400 francs in every attempt.'],oneSet,TASK.rooms],
+ [4,'One set of knobs is not enough',[
+   'Three rooms: without a lift, every floor up costs 50 francs less; with a lift, every floor up costs 50 francs more. One knob for the floor cannot do both.',
+   'So one set of knobs, one each for the rooms, the floor and the lift, does not work here. We need several sets of knobs, combined through special operations that we do not discuss here.'],torn],
+ [4,'Several sets of knobs',[
+   'Set A has a knob for the rooms, one for the floor and one for the lift.',
+   'A special operation combines the three knobs with the flat. We do not discuss it here.',
+   `It gives one number, ${P('A')}.`,
+   `Set B has three knobs of its own, for the same flat. It gives ${P('B')}.`,
+   `Set C gives ${P('C')}.`,
+   'Set D has a knob for each of these three numbers.',
+   `The prediction ${HAT}: each of the three numbers times its knob in set D, added up.`,
+   `${Y} is the number that is given: the rent of 1,700 francs.`,
+   `The loss is ${HAT} − ${Y}, as before: the predicted rent is 376 francs too low.`,
+   'Instead of 3 parameters there are now 12: four sets of three. In rows and columns they form what is called a matrix.'],severalSets,TASK.net],
+ [4,'The computer turns the twelve knobs',[
+   'The same rule: every knob a bit left, a bit right, and it stays where the losses are closest to 0.',
+   'The sum reaches 0: all six predictions are right. Several sets of knobs, combined like this, are called a <b>neural network</b>. Turning its knobs until the losses are close to 0 is called <b>training</b>.'],training,TASK.twelve],
+ [4,'Large neural networks','Training is done by a computer, and it usually takes a long time. Apertus is a Swiss language model, trained on Alps, the supercomputer of CSCS.',large],
+ [5,'Summary','',end]
+];
+const steps=()=>[].concat(S[at][2]),say=$('#say'),text=t=>typeof t==='function'?t():t;
+function tell(forward){                                                                                // the sentence of the step, the nodes that belong to it, their arrows
+  saying=steps()[step];
+  for(const e of $$('[data-at]',stage)){const was=e.classList.contains('hide'),hide=+e.dataset.at>step;e.classList.toggle('hide',hide);e.classList.toggle('fresh',!!forward&&was&&!hide)}
+  onStep.forEach(f=>f(step));refresh();wires.forEach(f=>f());
+  $$('#pips i').forEach((x,i)=>x.classList.toggle('on',i<=step));$('#back').disabled=!at&&!step;$('#next').disabled=at===S.length-1&&step===steps().length-1;
+}
+function tallest(){let h=0;say.style.minHeight=0;for(const t of steps()){say.innerHTML=text(t);h=Math.max(h,say.offsetHeight)}say.style.minHeight=h+'px';say.was=null}   // so that nothing jumps between the steps
+function draw(){
+  stop();stop=()=>{};live=[()=>put(say,text(saying))];wires=[];onStep=[];stage.replaceChildren();
+  const[p,t,,build,task]=S[at];$('#title').textContent=t;put($('#task'),task||'');$('#task').hidden=!task;say.hidden=!steps()[0];tallest();build();
+  $('#n').textContent=`${at+1} of ${S.length}`;$('#list').value=at;$('#pips').innerHTML=steps().length>1?'<i></i>'.repeat(steps().length):'';
+  [...$('#tabs').children].forEach((x,i)=>x.classList.toggle('on',i===p));
+  $('#dots').replaceChildren(...S.flatMap((x,i)=>{if(x[0]!==p)return[];const d=el(`<button aria-label="${x[1]}" title="${x[1]}" class="${i===at?'on':''}"></button>`);d.onclick=()=>go(i);return[d]}));
+  $$('#mode button').forEach(x=>x.classList.toggle('on',x.value===mode));$('#mode').classList.toggle('hide',!$('.ctl:not(.locked)',stage));
+  tell(false);
+}
+const address=()=>history.replaceState(null,'','#'+(at+1)+(step?'.'+(step+1):''));
+const go=(i,s=0)=>{at=Math.min(S.length-1,Math.max(0,i));step=Math.min(steps().length-1,Math.max(0,s));address();draw();scrollTo(0,0)};
+const move=d=>{if(step+d>=0&&step+d<steps().length){step+=d;address();tell(d>0)}else if(d>0&&at<S.length-1)go(at+1);else if(d<0&&at)go(at-1,99)};
+PARTS.forEach((t,i)=>{const b=el(`<button>${i+1} ${t}</button>`);b.onclick=()=>go(S.findIndex(x=>x[0]===i));$('#tabs').append(b);
+  const g=el(`<optgroup label="${i+1} ${t}"></optgroup>`);S.forEach((x,j)=>{if(x[0]===i)g.append(el(`<option value="${j}">${j+1} ${x[1]}</option>`))});$('#list').append(g)});
+$('#list').onchange=e=>go(+e.target.value);
+for(const[v,t]of[['knob','Knob'],['slider','Slider'],['steps','− +']]){const b=el(`<button value="${v}">${t}</button>`);b.onclick=()=>{mode=v;const s=step;draw();step=s;tell(false)};$('#mode').append(b)}
+$('#back').onclick=()=>move(-1);$('#next').onclick=()=>move(1);
+if(!document.fullscreenEnabled)$('#full').remove();else $('#full').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch(()=>{})}catch{}};
+addEventListener('keydown',e=>{if(e.target.closest('input,select'))return;if(e.key==='ArrowRight'||e.key==='PageDown')move(1);else if(e.key==='ArrowLeft'||e.key==='PageUp')move(-1)});
+addEventListener('resize',()=>{tallest();refresh()});
+const hash=()=>{const[i,s]=location.hash.slice(1).split('.').map(Number);return i>=1&&i<=S.length?[i-1,(s||1)-1]:[0,0]};
+addEventListener('hashchange',()=>go(...hash()));
+[at,step]=hash();step=Math.min(step,steps().length-1);draw();
+}
+</script>
+</body>
+</html>

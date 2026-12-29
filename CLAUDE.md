@@ -13,24 +13,32 @@ the master spreadsheet, no text of documents marked INTERNAL.
 | `src/App.tsx` | The page: header, title, Programme, Optional blocks, Materials, footer |
 | `src/components/` | `Programme.tsx` (rows and chips), `Materials.tsx`, `EthLogo.tsx` |
 | `src/lib/` | `calendar.ts` (the `.ics` file and the Google Calendar link), `links.ts` |
+| `scripts/copy-materials.sh` | Copies the material from the private repository, and compares what is online with it |
 | `src/index.css` | The ETH look of the sibling sites, with their class names |
 
 ## New material
 
-1. It is built in the private repository `ai-for-all-of-us-lecture-material`, the clone beside this one, and copied here from a
-   commit: slides to `public/slides/`, pages to `public/viz/<name>/`, notebooks to `public/exercises/`. Solutions stay out.
-2. One entry in the `links` of its block in `src/data/workshop.ts`, made with `deck()`, `viz()` or `colab()`. It gives the
-   chip on the row and the entry under Materials. The "Soon" entry goes.
-3. `npm run build`, commit, push. The page is online after one or two minutes.
+What is ready to review goes online at once, sketches included, and again after every change; nobody asks first (Carlos,
+29 December 2026). The conversation that builds a piece puts it online itself:
 
-With more than a few copies, `scripts/copy-materials.sh` of `eth-bmai-fs27/BMAI-PAGE` is the model: it copies and compares
-the live files with the originals.
+1. Commit and push it in the private repository `ai-for-all-of-us-lecture-material`, the clone beside this one. Notes with
+   open questions and solutions stay there.
+2. A new piece gets a line in the table of `scripts/copy-materials.sh`: slides go to `public/slides/`, pages to
+   `public/viz/<topic>/`, notebooks to `public/exercises/`. The address carries the topic and stays when the title changes
+   or a sketch becomes the finished page.
+3. `git pull --rebase`, then `bash scripts/copy-materials.sh copy <name>` with the name of your own piece only.
+4. A new piece gets one entry in the `links` of its block in `src/data/workshop.ts`, made with `deck()`, `viz()` or `colab()`:
+   the chip on the row and the entry under Materials. The "Soon" entry goes. One topic has one chip.
+5. `npm run build`, commit your own files by name, push. After one or two minutes `bash scripts/copy-materials.sh live <name>`
+   compares the online file with the original.
 
 ## State
 
 - **OPEN:** time and place. They go into `WORKSHOP`; the calendar event is an all-day one until then (`src/lib/calendar.ts`).
 - **DRAFT:** the titles and lines of the blocks, after Carlos's list of 2026-12-26.
-- No material of the workshop yet. Block 2 links three official ETH pages.
+- In review since 29 December 2026: the sketch on gradient descent, "Cats sleep quietly", "My cat likes me", and the slides on
+  the survey of AI researchers.
+- No material yet: blocks 2 and 3, large-scale AI. Block 2 links three official ETH pages.
 
 ## Deployment
 
