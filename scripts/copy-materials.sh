@@ -14,8 +14,8 @@ FROM=ai-for-all-of-us-lecture-material
 TABLE='
 block1-how-ai-works/gradient-descent/sketch.html              viz/gradient-descent/index.html
 block1-how-ai-works/language-model/page/index.html            viz/language-model/index.html
-block4-future-of-ai/researchers-deck/future-of-ai-slides.pdf  slides/future-of-ai.pdf
-optional-llms-reasoning-agents/page/index.html                viz/how-llms-work/index.html
+block2-how-llms-work/page/index.html                          viz/how-llms-work/index.html
+block5-future-of-ai/researchers-deck/future-of-ai-slides.pdf  slides/future-of-ai.pdf
 '
 
 cd "$(dirname "$0")/.."

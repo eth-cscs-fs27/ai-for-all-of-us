@@ -10,7 +10,7 @@ the master spreadsheet, no text of documents marked INTERNAL.
 | File | What |
 |---|---|
 | `src/data/workshop.ts` | Everything the page shows: title, date, time, place, blocks, links |
-| `src/App.tsx` | The page: header, title, Programme, Optional blocks, Materials, footer |
+| `src/App.tsx` | The page: header, title, Programme, Materials, footer |
 | `src/components/` | `Programme.tsx` (rows and chips), `Materials.tsx`, `EthLogo.tsx` |
 | `src/lib/` | `calendar.ts` (the `.ics` file and the Google Calendar link), `links.ts` |
 | `scripts/copy-materials.sh` | Copies the material from the private repository, and compares what is online with it |
@@ -35,10 +35,12 @@ What is ready to review goes online at once, sketches included, and again after 
 ## State
 
 - **OPEN:** time and place. They go into `WORKSHOP`; the calendar event is an all-day one until then (`src/lib/calendar.ts`).
-- **DRAFT:** the titles and lines of the blocks, after Carlos's list of 2026-12-26.
-- In review since 29 December 2026: the sketch on gradient descent, "Cats sleep quietly", "My cat likes me", and the slides on
-  the survey of AI researchers.
-- No material yet: blocks 2 and 3, large-scale AI. Block 2 links three official ETH pages.
+- **SETTLED:** five blocks, their order and titles, no optional blocks (Carlos, 30 December 2026). "My cat likes me" is the official
+  introduction to LLMs, block 2 (the same day).
+- **DRAFT:** the lines under the titles.
+- In review since 29 December 2026: the sketch on gradient descent, "Cats sleep quietly", and the slides on the survey of AI
+  researchers.
+- No material yet: blocks 3 and 4. Block 3 links three official ETH pages.
 
 ## Deployment
 

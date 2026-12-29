@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { EthLogo } from './components/EthLogo';
 import { Materials } from './components/Materials';
 import { Programme } from './components/Programme';
-import { WORKSHOP, blocks, optionalBlocks } from './data/workshop';
+import { WORKSHOP, blocks } from './data/workshop';
 import { downloadICS, googleCalendarUrl } from './lib/calendar';
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -75,11 +75,8 @@ export default function App() {
         <Section id="programme" title="Programme">
           <Programme blocks={blocks} />
         </Section>
-        <Section id="optional" title="Optional blocks">
-          <Programme blocks={optionalBlocks} />
-        </Section>
         <Section id="materials" title="Materials">
-          <Materials blocks={[...blocks, ...optionalBlocks]} />
+          <Materials blocks={blocks} />
         </Section>
       </main>
 

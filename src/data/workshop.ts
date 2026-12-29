@@ -40,7 +40,7 @@ export const colab = (file: string): string =>
 export const WORKSHOP = {
   title: 'AI for All of Us',
   eyebrow: 'ETH Zürich · CSCS · Spring 2027',
-  lead: 'How AI works, how to use it safely, how to develop your own things with it, and where it is heading.',
+  lead: 'How AI and LLMs work, how to use AI safely, how to develop your own things with it, and where it is heading.',
   dateISO: '2027-02-22',
   date: 'Monday 22 February 2027',
   time: 'To be announced',
@@ -73,6 +73,19 @@ export const blocks: Block[] = [
   },
   {
     label: 'Block 2',
+    title: 'How do LLMs work?',
+    text: 'A large language model (LLM) writes a text word by word. First a small one made of five sentences, then a real one.',
+    links: [
+      {
+        label: 'My cat likes me',
+        url: viz('how-llms-work'),
+        kind: 'viz',
+        note: 'Five sentences become three folders with a roulette in each: open a folder, spin, write the next word. Then a computer takes their place.',
+      },
+    ],
+  },
+  {
+    label: 'Block 3',
     title: 'How to use AI safely',
     text: 'The rules of ETH Zürich and CSCS on what you may put into an AI tool.',
     links: [
@@ -98,13 +111,13 @@ export const blocks: Block[] = [
     ],
   },
   {
-    label: 'Block 3',
+    label: 'Block 4',
     title: 'How to use AI to develop your own things',
     text: 'Loop engineering: an AI tries, is checked, and tries again until it passes. Introduction to Claude Code.',
     links: [slidesSoon],
   },
   {
-    label: 'Block 4',
+    label: 'Block 5',
     title: 'The future of AI, and how to stay up to date',
     links: [
       {
@@ -114,25 +127,5 @@ export const blocks: Block[] = [
         note: 'What AI researchers expected in December 2024: automation of labour, milestones, outcomes and risk.',
       },
     ],
-  },
-];
-
-export const optionalBlocks: Block[] = [
-  {
-    label: 'Optional',
-    title: 'How language models, reasoning models and agents work',
-    links: [
-      {
-        label: 'My cat likes me',
-        url: viz('how-llms-work'),
-        kind: 'viz',
-        note: 'How a language model writes a text word by word: a small one made of five sentences, then a real one.',
-      },
-    ],
-  },
-  {
-    label: 'Optional',
-    title: 'Large-scale AI',
-    links: [slidesSoon],
   },
 ];
