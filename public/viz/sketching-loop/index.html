@@ -197,7 +197,7 @@ svg text{font-family:Helvetica,Arial,sans-serif}
  .office .bar{font-size:.86em;white-space:nowrap}.office .bar i{display:none}.office .bar b{padding:0}.book{padding:.25em .8em}
  .office .in{padding:.5em .6em .8em}.week>div{gap:.2em}.week b{font-size:.82em}.ans{height:auto;padding:.3em 0}.ans p{display:grid;grid-template-columns:auto 1fr}.ans br+span{display:contents}
  .large .term{width:100%}.term .in,.large .term .in{font-size:.92rem}
- .need{width:100%;font-size:1rem}.need>div{grid-template-columns:minmax(0,1fr);gap:.2rem;padding:.5rem .3rem}.need>:first-child{display:none}.cmd code{overflow-wrap:anywhere;font-size:.86rem}
+ .need{width:100%;font-size:1rem}.need>div{grid-template-columns:minmax(0,1fr);gap:.2rem;padding:.5rem .3rem}.need>:first-child{display:none}.need [data-on]::before{content:attr(data-on) ": ";opacity:.7}.need .cmd{flex-wrap:wrap}.need .cmd::before{flex:0 0 100%}.cmd code{overflow-wrap:anywhere;font-size:.86rem}
  .four{width:auto;height:auto;grid-template-columns:minmax(0,1fr);gap:.4rem}.four .ask{flex-wrap:wrap;justify-content:flex-end;margin-bottom:.8rem}.four .text{flex:1 0 100%}
  .sketch i{gap:.06rem}.sketch>span{width:5.6rem;font-size:.85rem}
 }
@@ -445,6 +445,7 @@ svg text{font-family:Helvetica,Arial,sans-serif}
  ["You need your own Claude account. The free plan does not include Claude Code.","The row \"Account\"",{"show":1}],
  ["The terminal is a window in which we type commands. It is already on your laptop.","The row \"Terminal\"",{"show":2}],
  ["Copy this line into the terminal and press Enter. It installs Claude Code.","The row \"Claude Code\"",{"show":3}],
+ ["If \"Setup notes\" appear at the end, do what they say and open a new terminal window. Otherwise the laptop may not find Claude Code.","The row \"Claude Code\"",{}],
  ["Our program needs Python. If this line shows a number, you have it. If not, get it from python.org.","The row \"Python\"",{"show":4}],
  ["Our scripts are bash scripts. On Windows, Git for Windows runs them.","The row \"Bash\"",{"show":5}]]},
 
@@ -505,7 +506,7 @@ svg text{font-family:Helvetica,Arial,sans-serif}
  ["Claude Code tells us when the loop has ended. Your loop can take more rounds than ours, or fewer.","\"The loop finished\"",{"mid":["term","end", 1]}],
  ["It has also made up twelve new messages. The finished program understands only four of them.","\"But it still misreads most new messages\"",{"mid":["term","end", 2]}],
  ["It asks whether the program may use an LLM on your laptop. We stay with Python and simply type our next line.","\"Do you want to allow a local language model\"",{"mid":["term","end", 4]}],
- ["Type this, and write messages of your own. Take made-up ones, no real ones.","The typed line",{"mid":["term","end", 5]}]]},
+ ["Type this, and the website opens. Write messages of your own into it: made-up ones, no real ones.","The typed line",{"mid":["term","end", 5]}]]},
 
 {"part":9,"title":"A new message","view":"work","start":{"like":"29.4","lit":[]},"steps":[
  ["","",{"mid":["office","new","ask","report"]}],
@@ -719,7 +720,7 @@ const views={
   site:s=>`<div class="big">${site(s).replace('0 0 188 300','84 50 104 200')}</div>`,          // no tag and no failure here: the building without the room for them
   ring:s=>`<div class="alone" data-panel>${ring(s)}</div>`,
   large:s=>`<div class="large">${middle(s)}</div>`,
-  laptop:s=>`<div class="need" data-panel>${D.laptop.map((r,i)=>`<div class="${i>s.show?'void':''}" data-t="need${i}">${r.map((t,j)=>t[0]==='\`'?`<p class="cmd"><code>${esc(t.slice(1,-1))}</code>${copyable(t.slice(1,-1))}</p>`:`<p>${i&&j?esc(t):`<b>${esc(t)}</b>`}</p>`).join('')}</div>`).join('')}</div>`,
+  laptop:s=>`<div class="need" data-panel>${D.laptop.map((r,i)=>`<div class="${i>s.show?'void':''}" data-t="need${i}">${r.map((t,j)=>t[0]==='\`'?`<p class="cmd" data-on="${D.laptop[0][j]}"><code>${esc(t.slice(1,-1))}</code>${copyable(t.slice(1,-1))}</p>`:`<p${i&&j?` data-on="${D.laptop[0][j]}"`:''}>${i&&j?esc(t):`<b>${esc(t)}</b>`}</p>`).join('')}</div>`).join('')}</div>`,
   work:s=>`<div class="work">${left(s,s.rows?rows(s.rows,s.more):s.asked&&s.world==='office'&&(s.description||s.model)?`<div class="small-ring" data-panel>${ring(s)}</div>`:'')}${middle(s)}</div>`,
   prompts:s=>`<div class="four">${[1,2,3,4].map(n=>`<p class="step" data-t="step${n}">${line(n,s)}</p>${prompt(n)}`).join('')}</div>`,
   diagram:s=>`<div class="three">${left(s,box(s.box))}<div data-panel>${ring(s)}</div><div data-panel>${s.building?tower(s):''}</div></div>`,
