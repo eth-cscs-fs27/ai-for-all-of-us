@@ -15,7 +15,7 @@ html{font-size:16px}
 @media(min-width:861px){html{font-size:clamp(12px,min(1.25vw,2.2222vh),64px)}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--paper);color:var(--ink);font:500 1.06rem/1.45 Inter,"Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column;min-height:100dvh;overflow-x:clip}
-button,select,input{font:inherit;color:inherit}
+button,select{font:inherit;color:inherit}
 button{cursor:pointer}
 p{margin:0}
 sub{font-size:.68em;line-height:0;vertical-align:baseline;position:relative;top:.3em}
@@ -47,10 +47,6 @@ footer{display:flex;align-items:center;gap:.6rem;padding-block:.4rem .7rem}
 #pips{display:flex;gap:.19rem;margin-right:auto}
 #pips i{width:.56rem;height:.31rem;background:var(--line)}
 #pips i.on{background:var(--ink)}
-#mode{display:flex;align-items:center;font-size:.94rem;color:var(--grey);margin-right:auto}
-#mode span{margin-right:.5rem}
-#mode button{border:.125rem solid var(--amber);background:none;padding:.19rem .6rem;margin-left:-.125rem;font-weight:700;color:var(--ink)}
-#mode button.on{background:var(--amber)}
 .btn{border:.125rem solid var(--ink);background:none;padding:.5rem .9rem;font-weight:700;min-height:2.75rem}
 .btn.main{background:var(--ink);color:#fff}
 .btn:disabled{opacity:.35;cursor:default}
@@ -65,9 +61,9 @@ footer{display:flex;align-items:center;gap:.6rem;padding-block:.4rem .7rem}
 /* parameters amber, given numbers sky, predictions mint, losses rose; the bar of a loss starts in the middle: to the left too little, to the right too much */
 .k{color:var(--amberW)}.x{color:var(--skyW)}.y{color:var(--mintW)}.z{color:var(--roseW)}
 
-/* the three controls, in em: they grow with their graph */
-.ctl{display:flex;flex-direction:column;align-items:center;justify-self:center;width:100%}
-.ctl output{font-weight:900;font-size:1.5em;color:var(--amberW);font-variant-numeric:tabular-nums;min-width:2.9em;text-align:center;line-height:1.25;white-space:nowrap}
+/* a knob, in em: it grows with its graph */
+.knob{display:flex;flex-direction:column;align-items:center;justify-self:center;width:100%}
+.knob output{font-weight:900;font-size:1.5em;color:var(--amberW);font-variant-numeric:tabular-nums;min-width:2.9em;text-align:center;line-height:1.25;white-space:nowrap}
 .dial{width:var(--d,6em);height:var(--d,6em);border-radius:50%;cursor:grab;touch-action:none;transition:box-shadow .15s}
 .dial:active{cursor:grabbing}
 .dial svg{display:block;width:100%;height:100%;overflow:visible}
@@ -78,14 +74,10 @@ footer{display:flex;align-items:center;gap:.6rem;padding-block:.4rem .7rem}
 @media(hover:none){.knob .pm{visibility:visible}}
 /* five knobs side by side: minus and plus must not cover the numbers beside them */
 .five .knob output{min-width:0;font-size:1.3em}.five .knob .pm{width:1.3rem;height:1.3rem;font-size:1rem}
-.steps .under{gap:.25em}
-.steps .pm{visibility:visible;width:1.65em;height:1.65em;font-size:1.45em;border-radius:.25em}
-.slider input{width:100%;max-width:9.4em;accent-color:var(--amber);height:1.75em;margin:0;touch-action:none}
 .small{--d:2.9em}
 .small output{font-size:.9em;min-width:0}
 .locked{pointer-events:none}.locked .pm{display:none}
 .lit .dial{box-shadow:0 0 0 .3em var(--amber)}
-.lit.slider,.lit.steps{background:var(--amberP)}
 
 /* a calculation: nodes from the knobs to the loss, arrows between them. In em: --z makes a graph larger or smaller */
 .graph{position:relative;display:flex;justify-content:center;gap:var(--gap,3.4em);width:fit-content;margin:0 auto;font-size:calc(var(--z,1)*1rem)}
@@ -154,12 +146,9 @@ footer{display:flex;align-items:center;gap:.6rem;padding-block:.4rem .7rem}
 /* a table: purchases or flats */
 .tab{display:grid;gap:.44rem;width:fit-content;margin:0 auto}
 .r{display:grid;gap:.5rem;align-items:center;grid-template-columns:var(--cols)}
-.tall{--d:5.9em}.tall .cell,.tall .tile{height:2.9rem;font-size:1.44rem}.tall .cell svg{width:1.9rem;height:1.9rem}.tall .ctl output{font-size:1.7em}.tall .pm{font-size:1.4em}
-.low{gap:.31rem;--d:4.9em}.low .cell,.low .tile{height:2.15rem;font-size:1.12rem}.low .ctl output{line-height:1.15}.low .head svg{width:2.1rem;height:2.1rem}.low .pm{font-size:1.05em}.words .cell{font-size:1rem}
-.tall .steps output{min-width:2.5em}.tall .steps .pm{font-size:1.45em}
-.low .steps .under{display:grid;grid-template-columns:auto auto;gap:.12em .25em}.low .steps output{grid-column:1/-1;order:-1}.low .steps .pm{font-size:1.25em}
+.tall{--d:5.9em}.tall .cell,.tall .tile{height:2.9rem;font-size:1.44rem}.tall .cell svg{width:1.9rem;height:1.9rem}.tall .knob output{font-size:1.7em}.tall .pm{font-size:1.4em}
+.low{gap:.31rem;--d:4.9em}.low .cell,.low .tile{height:2.15rem;font-size:1.12rem}.low .knob output{line-height:1.15}.low .head svg{width:2.1rem;height:2.1rem}.low .pm{font-size:1.05em}.words .cell{font-size:1rem}
 .lab{font-weight:700;text-align:right;padding-right:.25rem;line-height:1.2}
-@media(min-width:861px){.graph .steps{padding:.3em 0 .1em}.graph .steps .under{gap:.1em}.graph .steps output{min-width:2.6em}.graph .steps .pm{width:1.5em;height:1.5em;font-size:1.25em}.tall .steps .pm{font-size:1.2em}}
 .head{text-align:center;font-weight:700;line-height:1.15;font-size:1rem}
 .head svg{display:block;width:2.4rem;height:2.4rem;margin:0 auto}.five .head b{display:block}
 .res{display:contents}
@@ -250,9 +239,8 @@ ol.end li>b{font-weight:900}
  #tabs,#dots{display:none}#list{display:block}.knob:not(.locked) .pm{visibility:visible}
  /* a caption lies over the nodes that come later; where there are none, it stands in the graph, below its node. While its place is looked for, the knobs do not move along */
  .caps #stage{display:block}#cap{z-index:1;font-size:1.12rem}#tail{z-index:1}#cap.in{position:relative;flex:none;width:100%}.bundle #cap.in{margin:.75rem 0 .3rem}.still .graph>.col:first-of-type{position:static}
- /* Back and Next stay in sight, the choice of the control stands below them at the end of the page */
- footer{position:sticky;bottom:-2.9rem;z-index:3;background:var(--paper);border-top:.06rem solid var(--line)}
- footer{flex-wrap:wrap}#pips{gap:.12rem}#pips i{width:.38rem}#mode{order:9;width:100%;justify-content:center;margin:0}
+ /* Back and Next stay in sight */
+ footer{position:sticky;bottom:0;z-index:3;padding-block:.4rem;background:var(--paper);border-top:.06rem solid var(--line)}#pips{gap:.12rem}#pips i{width:.38rem}
  .pair,.runs,.runs.three{grid-template-columns:minmax(0,1fr);justify-items:center}.panel,.result{width:min(100%,24rem)}
  .key.phone{display:flex;justify-content:center}.key.phone.hide{visibility:hidden}
  /* the graph from top to bottom, its knobs stay in sight */
@@ -280,7 +268,7 @@ ol.end li>b{font-weight:900}
  .res .void{display:none}
  .sum{display:block}.sum .calc{display:block;text-align:left;font-size:1.12rem;margin-bottom:.25rem;white-space:normal}
  .tall{--d:4.75em}.tall .cell,.tall .tile{font-size:1.25rem}.five{--d:3.5em}.five output{font-size:1.06em!important}.five .knob .pm{display:none}
- .low .steps .pm{width:1.9em;height:1.8em}.five .steps .pm{width:1.4em}.five .head{font-size:.8rem}
+ .five .head{font-size:.8rem}
  .steady{font-size:1.15rem}.steady td,.steady th{padding:.38rem .56rem}
  .houses{gap:.5rem}.house p,.torn{font-size:.94rem}.torn{padding-bottom:1.25rem}.floor{height:2.4rem;padding:0 .38rem}.floor span{font-size:.94rem}.floor b{font-size:1rem}
  .code{font-size:min(.82rem,3.3vw)}.large{font-size:1.06rem}.large b{font-size:clamp(1.6rem,5.6vw,3rem)}
@@ -291,7 +279,7 @@ ol.end li>b{font-weight:900}
  .node{padding:.31em .5em .44em}.theta{padding-inline:.25em}.name{font-size:.88em;min-height:0}.name svg{width:1.3em;height:1.3em}
  .eq{font-size:1.03em;letter-spacing:-.01em}.eq .m{font-size:.88em}.v{font-size:1.3em}
  .theta .knob:not(.small){--d:4.9em}.flat{padding:.19em .31em .19em .5em;column-gap:.38em}.flat .name{font-size:.85em}.flat .eq{font-size:.94em}.flat .eq .m{font-size:1em}.flat .v{font-size:1.12em;min-width:2.7em}
- .life .hat .eq{font-size:.84em}.graph .ctl output{font-size:1.35em}.graph .small output{font-size:.85em}
+ .life .hat .eq{font-size:.84em}.graph .knob output{font-size:1.35em}.graph .small output{font-size:.85em}
  .net .eq{font-size:.94em}
  ol.end li{grid-template-columns:4.6em 1fr}
 }
@@ -301,7 +289,7 @@ ol.end li>b{font-weight:900}
 <body>
 <header><nav id="tabs" aria-label="Parts"></nav><select id="list" aria-label="Scene"></select><button id="full">Full screen</button></header>
 <main><h1 id="title"></h1><p id="task"></p><p id="say"></p><div id="stage"></div></main>
-<footer><div id="dots"></div><span id="n"></span><span id="pips" aria-hidden="true"></span><div id="mode" role="group" aria-label="Control"><span>Control</span></div><button class="btn" id="back">Back</button><button class="btn main" id="next">Next</button></footer>
+<footer><div id="dots"></div><span id="n"></span><span id="pips" aria-hidden="true"></span><button class="btn" id="back">Back</button><button class="btn main" id="next">Next</button></footer>
 
 <script id="model">
 // Every number of the page. `python3 -B plan_numbers.py page` compares M.facts() with its own results.
@@ -405,7 +393,7 @@ const el=html=>{const t=document.createElement('template');t.innerHTML=html.trim
 const chf=v=>(v/100).toFixed(2).replace('-','−'),one=v=>(v/10).toFixed(1).replace('-','−'),fr=v=>Math.round(v).toLocaleString('en-GB').replace('-','−'),avg=v=>v&&v<10?v.toFixed(1):fr(v),{sum}=M;
 const plus=(list,fmt)=>list.map((v,i)=>i?(v<0?' − ':' + ')+fmt(Math.abs(v)):fmt(v)).join('');                // 1,050 + 600 − 300
 const tenth=v=>{const t=(v/1280).toFixed(1);return t==='-0.0'?'0.0':t.replace('-','−')};             // a number of the network
-let live=[],wires=[],turns=[],onStep=[],saying='',at=0,step=0,mode='knob',stop=()=>{};
+let live=[],wires=[],turns=[],onStep=[],saying='',at=0,step=0,stop=()=>{};
 const refresh=()=>live.forEach(f=>f());
 const stage=$('#stage'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(self!==top)document.documentElement.classList.add('framed');
@@ -417,23 +405,22 @@ const sub=i=>i?`<sub>${i}</sub>`:'',T=i=>`<b class="k">θ${sub(i)}</b>`,P=i=>`<b
 // the bar of a loss: from the middle to the left if it is below 0, to the right if it is above
 const swing=(b,v,max)=>{const w=Math.min(50,50*Math.abs(v)/max);b.style.width=w+'%';b.style.left=(v<0?50-w:50)+'%'};
 
-// a control: a knob, a slider, or plus and minus. All three also take the mouse wheel and the arrow keys
+// a knob: it takes the mouse, a finger, its minus and plus, the mouse wheel and the arrow keys
 const polar=(a,r)=>{a*=Math.PI/180;return`${(r*Math.sin(a)).toFixed(2)} ${(-r*Math.cos(a)).toFixed(2)}`};
 const arc=(a,b,r)=>{if(a>b)[a,b]=[b,a];return b-a<.5?'':`M${polar(a,r)}A${r} ${r} 0 ${b-a>180?1:0} 1 ${polar(b,r)}`};
 const hold=(btn,f)=>{let t;const end=()=>{clearTimeout(t);clearInterval(t)};
   btn.addEventListener('pointerdown',e=>{if(e.button)return;f();t=setTimeout(()=>{t=setInterval(f,70)},380)});
   for(const x of['pointerup','pointerleave','pointercancel'])btn.addEventListener(x,end);
   btn.addEventListener('click',e=>{if(!e.detail)f()})};
-function control(o){                                                                                   // o: label, min, max, step, fmt, get, set; locked: only the computer turns it
-  const{min,max}=o,angle=v=>-135+270*(v-min)/(max-min),kind=o.locked?'knob':mode;if(!o.locked)turns.push(o);
+function knob(o){                                                                                      // o: label, min, max, step, fmt, get, set; locked: only the computer turns it
+  const{min,max}=o,angle=v=>-135+270*(v-min)/(max-min);if(!o.locked)turns.push(o);
   const set=v=>{v=Math.min(max,Math.max(min,min+Math.round((v-min)/o.step)*o.step));if(!o.locked&&v!==o.get()){o.set(v);refresh()}};
-  const turn=n=>set(o.get()+n*o.step),aria=`aria-label="${o.label}" aria-valuemin="${min}" aria-valuemax="${max}"${o.locked?' aria-disabled="true"':''}`;
-  const under=`<div class="under"><button class="pm" tabindex="-1" aria-label="${o.label}: less">−</button><output></output><button class="pm" tabindex="-1" aria-label="${o.label}: more">+</button></div>`;
-  const e=el(`<div class="ctl ${kind}${o.small?' small':''}${o.locked?' locked':''}">${kind==='knob'?`<div class="dial" role="slider" tabindex="${o.locked?-1:0}" ${aria}><svg viewBox="-50 -50 100 100"><path d="${arc(-135,135,42)}" fill="none" stroke="#C9D1D8" stroke-width="9" stroke-linecap="round"/><path class="a" fill="none" stroke="#EFAD32" stroke-width="9" stroke-linecap="round"/><circle r="31" fill="#1B2027"/><path class="g" d="M0-13V-27" stroke="#7d6a3c" stroke-width="6" stroke-linecap="round"/><path class="p" d="M0-13V-27" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></div>${under}`:kind==='slider'?`<output></output><input type="range" ${aria} min="${min}" max="${max}" step="1">`:under}</div>`);
-  const dial=$('.dial',e),input=$('input',e),out=$('output',e),pm=$$('.pm',e);
-  if(pm.length){hold(pm[0],()=>turn(-1));hold(pm[1],()=>turn(1))}
-  if(input)input.addEventListener('input',()=>{set(+input.value);upd()});
-  if(dial&&!o.locked){
+  const turn=n=>set(o.get()+n*o.step);
+  const e=el(`<div class="knob${o.small?' small':''}${o.locked?' locked':''}"><div class="dial" role="slider" tabindex="${o.locked?-1:0}" aria-label="${o.label}" aria-valuemin="${min}" aria-valuemax="${max}"${o.locked?' aria-disabled="true"':''}><svg viewBox="-50 -50 100 100"><path d="${arc(-135,135,42)}" fill="none" stroke="#C9D1D8" stroke-width="9" stroke-linecap="round"/><path class="a" fill="none" stroke="#EFAD32" stroke-width="9" stroke-linecap="round"/><circle r="31" fill="#1B2027"/><path class="g" d="M0-13V-27" stroke="#7d6a3c" stroke-width="6" stroke-linecap="round"/><path class="p" d="M0-13V-27" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></div>
+    <div class="under"><button class="pm" tabindex="-1" aria-label="${o.label}: less">−</button><output></output><button class="pm" tabindex="-1" aria-label="${o.label}: more">+</button></div></div>`);
+  const dial=$('.dial',e),out=$('output',e),pm=$$('.pm',e);
+  hold(pm[0],()=>turn(-1));hold(pm[1],()=>turn(1));
+  if(!o.locked){
     let mouse=false;                                                                                   // after the mouse the arrows to the left and right turn the pages again
     dial.addEventListener('blur',()=>{mouse=false});
     dial.addEventListener('pointerdown',ev=>{
@@ -448,9 +435,8 @@ function control(o){                                                            
   let last=0,acc=0;
   if(!o.locked)e.addEventListener('wheel',ev=>{ev.preventDefault();const d=-(ev.deltaY||ev.deltaX);if(!d)return;const t=ev.timeStamp;if(t-last>140){acc=0;turn(Math.sign(d))}else{acc+=d;const n=Math.trunc(acc/36);if(n){acc-=n*36;turn(n)}}last=t},{passive:false});
   const upd=()=>{const v=o.get(),t=o.fmt(v);out.textContent=t;e.classList.toggle('lit',!!o.lit?.());
-    if(input){input.value=v;input.setAttribute('aria-valuetext',t)}
-    if(dial){dial.setAttribute('aria-valuenow',v);dial.setAttribute('aria-valuetext',t);$('.p',dial).setAttribute('transform',`rotate(${angle(v)})`);$('.a',dial).setAttribute('d',arc(angle(Math.max(min,Math.min(max,0))),angle(v),42));
-      const g=o.ghost?.()??v;$('.g',dial).setAttribute('transform',`rotate(${angle(g)})`)}};
+    dial.setAttribute('aria-valuenow',v);dial.setAttribute('aria-valuetext',t);$('.p',dial).setAttribute('transform',`rotate(${angle(v)})`);$('.a',dial).setAttribute('d',arc(angle(Math.max(min,Math.min(max,0))),angle(v),42));
+    const g=o.ghost?.()??v;$('.g',dial).setAttribute('transform',`rotate(${angle(g)})`)};
   live.push(upd);return e;
 }
 
@@ -460,7 +446,7 @@ function node(n){
   const e=el(`<div class="node ${n.kind}"></div>`),f=x=>typeof x==='function'?x():x;
   if(n.make){n.make(e);return e}
   if(n.kind.startsWith('theta')){
-    e.append(el(`<p class="name">${n.sym}<span>${n.name}</span>${n.icon||''}</p>`),n.ctl?control(n.ctl):show('<p class="v"></p>',x=>put(x,n.v())));
+    e.append(el(`<p class="name">${n.sym}<span>${n.name}</span>${n.icon||''}</p>`),n.knob?knob(n.knob):show('<p class="v"></p>',x=>put(x,n.v())));
     return e;
   }
   if(n.early)e.classList.add('early');
@@ -534,7 +520,7 @@ function table(o){
   const line=(cls,lab,cells,formula,res)=>{const r=el(`<div class="r ${cls}"><span class="lab">${lab}</span></div>`);cells.forEach(c=>r.append(typeof c==='string'?el(c):c));if(o.formula)r.append(el(`<span class="formula">${formula}</span>`));const q=el('<div class="res"></div>');res.forEach(c=>q.append(typeof c==='string'?el(c):c));r.append(q);t.append(r);return r};
   const over=[has('pred')?late('pred','<span class="h y">predicted</span>'):gap,has('paid')?`<span class="h x">${o.paidName}</span>`:gap,has('loss')?late('loss',`<span class="h z">loss<small>predicted − ${o.paidName}</small></span>`):gap],mine=w=>w===(o.board?'board':has('knobs')?'knobs':'heads')?over:[];   // the headings stand right above the rows
   line('heads','',o.heads.map(h=>`<span class="head">${h}</span>`),'',mine('heads'));
-  if(has('knobs'))late('knobs',line('knobs',o.knobLab,o.heads.map((_,j)=>control({...o.ctl(j),get:()=>o.k[j],set:v=>{o.k[j]=v;o.touched?.(j)},lit:()=>o.lit?.()===j,ghost:()=>o.ghost?.(j)})),'',mine('knobs')));
+  if(has('knobs'))late('knobs',line('knobs',o.knobLab,o.heads.map((_,j)=>knob({...o.knob(j),get:()=>o.k[j],set:v=>{o.k[j]=v;o.touched?.(j)},lit:()=>o.lit?.()===j,ghost:()=>o.ghost?.(j)})),'',mine('knobs')));
   if(o.board)line('','price board',o.heads.map((_,j)=>show('<span class="tile dark"></span>',e=>{e.textContent=o.board()?o.fmt(o.truth[j]):'?'})),'',mine('board'));
   o.rows.forEach(row=>line('',row.lab,row.x.slice(0,n).map((x,j)=>`<span class="cell${x||o.words?'':' none'}">${o.cell(x,j)}</span>`),o.formula?o.formula(row):'',[
     has('pred')?late('pred',show('<span class="tile pred" data-l="predicted"></span>',e=>{(e.lastChild||e.appendChild(document.createTextNode(''))).data=o.fmt(o.pred(row.x))})):gap,
@@ -551,7 +537,7 @@ function table(o){
 const price=(j,k,h={})=>({label:'price of a '+M.goods[j],min:0,max:1000,step:50,fmt:chf,get:()=>k[j],set:v=>{k[j]=v;h.touched?.(j)},lit:()=>h.lit?.()===j,ghost:()=>h.ghost?.(j)});
 const DAY=['Mon','Tue','Wed','Thu','Fri'];
 const bakery=(n,rows,k,show,more={})=>table({heads:M.goods.slice(0,n).map((g,i)=>icon(i)+g+(show.includes('knobs')?' '+T(i+1):'')),rows:rows.map(i=>({lab:M.days[i],day:DAY[i],x:M.week[i].slice(0,n),paid:M.paid[i]})),k,show,
-  pred:x=>M.dot(x,k),knobLab:'francs each',paidName:'paid',fmt:chf,max:2000,truth:M.price,ctl:j=>price(j,k),
+  pred:x=>M.dot(x,k),knobLab:'francs each',paidName:'paid',fmt:chf,max:2000,truth:M.price,knob:j=>price(j,k),
   cell:(x,j)=>n>2||!x?x:`${x}${icon(j).repeat(x)}`,c:n>2?'5.200rem':'11rem',...more});
 const terms=({x,day})=>Hat(day)+' = '+x.map((n,j)=>n?`${num(n)} × ${T(j+1)}`:'').filter(Boolean).join(' + ');
 
@@ -565,7 +551,7 @@ function root(o={}){
   if(o.is)st.root=o.is;
   const g=()=>M.root(st.root),s=i=>o.steps?i:0,box=el('<div class="scene"></div>');
   box.append(rootPic(),graph([
-    [{id:'t',kind:'theta',sym:T(),name:'side, in m',...(o.is?{v:()=>chf(st.root)}:{ctl:guess('root',{label:'side of the square in metres',min:600,max:800,step:1,fmt:chf})})}],
+    [{id:'t',kind:'theta',sym:T(),name:'side, in m',...(o.is?{v:()=>chf(st.root)}:{knob:guess('root',{label:'side of the square in metres',min:600,max:800,step:1,fmt:chf})})}],
     [{id:'h',kind:'hat',from:['t'],at:s(1),name:'predicted area, in m²',sym:HAT,f:T()+'²',m:()=>`${chf(st.root)} × ${chf(st.root)}`,v:()=>chf(g().hat)},{id:'y',kind:'given',at:s(2),name:'given area, in m²',sym:Y,v:()=>'47.00'}],
     [lost('l',['h','y'],s(3),g,chf,300)]],'root',1.22));
   stage.append(box)}
@@ -576,7 +562,7 @@ function scales(){return show('<div class="pic" style="--w:14.5rem"></div>',e=>{
 function cat(){
   const g=()=>M.cat(st.cat),box=el('<div class="scene"></div>');
   box.append(scales(),graph([
-    [{id:'t',kind:'theta',sym:T(),name:'the cat, in kg',ctl:guess('cat',{label:'weight of the cat in kilograms',min:5,max:200,step:5,fmt:one})}],
+    [{id:'t',kind:'theta',sym:T(),name:'the cat, in kg',knob:guess('cat',{label:'weight of the cat in kilograms',min:5,max:200,step:5,fmt:one})}],
     [{id:'y1',kind:'part',from:['t'],at:1,name:'the cat, in kg',sym:P(1),f:T(),v:()=>one(g().y1)},{id:'y2',kind:'part',from:['t'],at:2,name:'you, in kg',sym:P(2),f:`${T()} + ${num(66)}`,m:()=>`${one(st.cat)} + 66`,v:()=>one(g().y2)}],
     [{id:'h',kind:'hat',from:['y1','y2'],at:3,name:'together, in kg',sym:HAT,f:`${P(1)} + ${P(2)}`,m:()=>`${one(g().y1)} + ${one(g().y2)}`,v:()=>one(g().hat)},{id:'y',kind:'given',at:4,name:'the scales, in kg',sym:Y,v:()=>'74.0'}],
     [lost('l',['h','y'],5,g,one,200)]],'tight',1.09));
@@ -595,7 +581,7 @@ function strips(){return show('<div class="strips"><div class="age"></div><div c
 function life(){
   const g=()=>M.life(st.life),fixed=[0,0,0,5,0,4];
   stage.append(graph([
-    [{id:'t',kind:'theta',sym:T(),name:'his age today',ctl:guess('life',{label:'his age today in years',min:40,max:110,step:1,fmt:String})}],
+    [{id:'t',kind:'theta',sym:T(),name:'his age today',knob:guess('life',{label:'his age today in years',min:40,max:110,step:1,fmt:String})}],
     {cls:'bundle',nodes:LIFE.map(([name,by],i)=>({id:'y'+i,kind:'part flat',early:true,from:by?['t']:[],at:i+1,name,sym:P(i+1),f:by?`${T()} ÷ ${num(by)}`:num(fixed[i]),m:by&&(()=>`${st.life} ÷ ${by}`),v:()=>one(g().p[i])}))},
     [{id:'h',kind:'hat',from:LIFE.map((_,i)=>'y'+i),at:7,name:'all six stages, in years',sym:HAT,f:[1,2,3].map(P).join(' + ')+'<br>&nbsp;&nbsp;+ '+[4,5,6].map(P).join(' + '),m:()=>{const p=g().p.map(one);return p.slice(0,3).join(' + ')+'<br>&nbsp;&nbsp;+ '+p.slice(3).join(' + ')},v:()=>one(g().hat)},{id:'y',kind:'given',under:'t',at:8,name:'his age, in years',sym:Y,f:T(),v:()=>one(g().y)}],
     [lost('l',['h','y'],9,g,one,60)]],'life'),strips())}
@@ -608,7 +594,7 @@ const buys=(d,k,s,two)=>{                                                       
   return[x.map((n,j)=>({id:`y${j}${d}`,kind:'part'+f,from:['t'+j],at:s[j],name:its(`’s ${M.goods[j]}s`,`total price, ${M.goods[j]}s`),icon:!two&&icon(j).repeat(n),sym:P(i+j),f:`${num(n)} × ${T(j+1)}`,m:two?0:()=>`${n} × ${chf(k[j])}`,v:()=>chf(g().p[j])})),
     [{id:'h'+d,kind:'hat'+f,from:['y0'+d,'y1'+d],at:s[2],name:its(', predicted','total, predicted'),sym:Hat(day),f:`${P(i)} + ${P(i+1)}`,m:two?0:()=>g().p.map(chf).join(' + '),v:()=>chf(g().hat)},{id:'p'+d,kind:'given'+f,at:s[3],name:its(', paid','total, paid'),sym:Giv(day),v:()=>chf(M.paid[d])}],
     [lost('l'+d,['h'+d,'p'+d],s[4],g,chf,1500,day)]]};
-const prices=(k,s)=>[0,1].map(j=>({id:'t'+j,kind:'theta',at:s[j],sym:T(j+1),name:'price of a '+M.goods[j],icon:icon(j),ctl:price(j,k)}));
+const prices=(k,s)=>[0,1].map(j=>({id:'t'+j,kind:'theta',at:s[j],sym:T(j+1),name:'price of a '+M.goods[j],icon:icon(j),knob:price(j,k)}));
 const monday=(k,steps)=>graph([prices(k,steps?[0,2]:[0,0]),...buys(0,k,steps?[1,3,4,5,6]:[0,0,0,0,0])],'prices',1.08);
 const both=()=>graph([prices(st.two,[0,0]),{lanes:[0,1].map(d=>({day:M.days[d]+'<i></i>'+M.week[d].slice(0,2).map((n,j)=>icon(j).repeat(n)).join('<i></i>'),cols:buys(d,st.two,d?[1,2,3,4,5]:[0,0,0,0,0],true)}))},
   [{id:'s',kind:'lost all',from:['l0','l1'],at:6,name:'average, without signs',sym:SCORE,m:()=>`(${offBy(0)} + ${offBy(1)}) ÷ 2`,v:()=>chf(average()),score:average,max:1500}]],'two',.97);
@@ -647,7 +633,7 @@ function computer(){                                                            
   pane.append(card(()=>ev?ev.line:end?0:1),trial(()=>ev&&ev.line>2&&ev.line<6?{name:M.goods[ev.j],v:seen.map(x=>x==null?null:chf(x)),here:k[ev.j]<ev.old?0:k[ev.j]>ev.old?2:1}:null));
   p.append(r,bars(()=>[h],{h:'6rem',slots:[20],fmt:chf}),el('<p class="quiet">the score after every round</p>'),see,pane);
   const hooks={lit:()=>ev?ev.j:-1,ghost:j=>ev&&ev.j===j?ev.old:undefined,touched:fresh};
-  beside('pair',bakery(5,[0,1,2,3,4],k,'knobs paid pred loss score',{l:'7rem',c:'4.700rem',p:'5rem',q:'4.700rem',b:'8rem',board:()=>end,...hooks,ctl:j=>price(j,k,hooks)}),p)}
+  beside('pair',bakery(5,[0,1,2,3,4],k,'knobs paid pred loss score',{l:'7rem',c:'4.700rem',p:'5rem',q:'4.700rem',b:'8rem',board:()=>end,...hooks,knob:j=>price(j,k,hooks)}),p)}
 
 // the computer alone, without buttons: it starts when its step comes, turns a knob per tick, and stops by itself
 function alone(o){                                                                                     // o: at, k, loss, total, starts, ms, bit, lo, hi, until (stop at 0)
@@ -672,19 +658,19 @@ const sixFlats=()=>stage.append(flatTable({heads:['rooms','floor','lift'],k:[],s
 function oneFlat(){                                                                                    // flat 2 with one set of knobs, at the start of the first attempt
   const k=M.three[0],x=M.flats[1],g=()=>M.buy(x,k,M.rents[1]);
   stage.append(graph([
-    [0,1,2].map(j=>({id:'t'+j,kind:'theta',at:2*j,sym:T(j+1),name:rentKnob(j,k).label,ctl:rentKnob(j,k)})),
+    [0,1,2].map(j=>({id:'t'+j,kind:'theta',at:2*j,sym:T(j+1),name:rentKnob(j,k).label,knob:rentKnob(j,k)})),
     x.map((n,j)=>({id:'y'+j,kind:'part',from:['t'+j],at:2*j+1,name:['3 rooms','4th floor','lift: yes'][j],sym:P(j+1),f:`${num(n)} × ${T(j+1)}`,m:()=>`${n} × ${fr(k[j])}`,v:()=>fr(g().p[j])})),
     [{id:'h',kind:'hat',from:['y0','y1','y2'],at:6,name:'predicted rent',sym:HAT,f:[1,2,3].map(P).join(' + '),m:()=>plus(g().p,fr),v:()=>fr(g().hat)},{id:'y',kind:'given',at:7,name:'rent',sym:Y,v:()=>fr(M.rents[1])}],
     [lost('l',['h','y'],8,g,fr,1000)]],'rent',1))}
 function oneSet(){
   const k=[],total=()=>M.score(M.flats,M.rents,k),run=alone({at:0,k,loss:total,total,starts:M.three,ms:[110,60,60],bit:50,lo:M.low,hi:M.high});
-  const t=flatTable({heads:['rooms','floor','lift'].map((x,i)=>x+' '+T(i+1)),k,show:'knobs paid pred loss',pred:x=>M.dot(x,k),knobLab:'francs',lit:run.lit,l:'4.200rem',c:'6.400rem',b:'9rem',ctl:j=>rentKnob(j,k)});
+  const t=flatTable({heads:['rooms','floor','lift'].map((x,i)=>x+' '+T(i+1)),k,show:'knobs paid pred loss',pred:x=>M.dot(x,k),knobLab:'francs',lit:run.lit,l:'4.200rem',c:'6.400rem',b:'9rem',knob:j=>rentKnob(j,k)});
   beside('runs',t,result(run,total,{h:'15rem',top:400,slots:[17,15,11],names:['first attempt','second','third'],mark:()=>step>0&&[400/6,'67']}))}
 const house=(name,by)=>`<div class="house"><p>${name}</p><svg viewBox="0 0 200 40" aria-hidden="true"><path d="M2 40L100 3 198 40z" fill="#1B2027"/></svg>${[4,3,2,1,0].map(f=>`<div class="floor"><span>${TH[f]}</span><b>${fr(1500+by*f)}</b></div>`).join('')}</div>`;
 const torn=()=>stage.append(el(`<div class="houses" role="img" aria-label="Rents of a flat with 3 rooms: without a lift 50 francs less for every floor, with a lift 50 francs more">${house('without a lift',-50)}<div class="torn"><svg viewBox="-84 -62 168 118"><path d="${arc(-135,135,42)}" fill="none" stroke="#C9D1D8" stroke-width="9" stroke-linecap="round"/><path d="${arc(-62,0,42)}${arc(0,62,42)}" fill="none" stroke="#EC4B7C" stroke-width="9"/><circle r="31" fill="#1B2027"/><g stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M0-13V-27" transform="rotate(-62)"/><path d="M0-13V-27" transform="rotate(62)"/></g><g font-size="17" font-weight="900" fill="#B42A5E"><text x="-48" y="-28" text-anchor="end">−50</text><text x="48" y="-28">+50</text></g></svg>one knob<br>for the floor</div>${house('with a lift',50)}</div>`));
 const SET=['A','B','C'];
 function sets(k,o={}){                                                                                 // sets A, B and C with three knobs each, a special operation after each, set D with a knob for each of the three results, in francs; `flat`: one flat with its numbers, step by step
-  const three=[0,1,2],at=(m,n)=>o.flat?m?m+2:n:0,late=o.flat?5:0,c=(j,label,fmt)=>control({label,min:-5120,max:5120,step:128,small:true,locked:true,fmt,get:()=>k[j],lit:()=>[j,'all'].includes(o.lit?.())}),sym=i=>o.flat?` <span>${T(i)}</span>`:'';
+  const three=[0,1,2],at=(m,n)=>o.flat?m?m+2:n:0,late=o.flat?5:0,c=(j,label,fmt)=>knob({label,min:-5120,max:5120,step:128,small:true,locked:true,fmt,get:()=>k[j],lit:()=>[j,'all'].includes(o.lit?.())}),sym=i=>o.flat?` <span>${T(i)}</span>`:'';
   return{keep:[
     three.map(m=>({id:'s'+m,kind:'theta set',at:at(m,0),make(e){e.append(el(`<p class="name">set ${SET[m]}</p>`));const r=el('<div class="three"></div>');['rooms','floor','lift'].forEach((t,i)=>{const q=el(`<div>${t}${sym(SET[m]+(i+1))}</div>`);q.append(c(4*m+i,`set ${SET[m]}, ${t}`,tenth));r.append(q)});e.append(r)}})),
     three.map(m=>({id:'o'+m,kind:'op',from:['s'+m],at:at(m,1),make(e){e.textContent='special operation'}})),
@@ -735,7 +721,7 @@ const S=[
    `${Y} is the number that is given: the area of 47 m².`,
    `The loss is the difference ${HAT} − ${Y}: 49 − 47 = 2. The predicted area is 2 m² too large.`],()=>root({is:700,steps:true}),TASK.root,{}],
  [0,'Second guess: 6.8','Now the predicted area is too small, and the loss has a minus sign: 46.24 − 47 = −0.76. If the guess is right, the loss is 0.',()=>root({is:680}),TASK.root],
- [0,'Your turn','Turn the knob until the loss is as close to 0 as possible. With a minus sign the area is too small, without one it is too large.',()=>{st.root=680;root();if(mode==='knob')stage.append(el('<p class="note quiet">Drag the knob round, scroll over it, or press − and +.</p>'))},TASK.root],
+ [0,'Your turn','Turn the knob until the loss is as close to 0 as possible. With a minus sign the area is too small, without one it is too large.',()=>{st.root=680;root();stage.append(el('<p class="note quiet">Drag the knob round, scroll over it, or press − and +.</p>'))},TASK.root],
  [0,'Guess, check, correct','No formula for the answer: a guess, a check, a better guess. About 3,500 years ago, Egyptian scribes solved puzzles in this way.',method,TASK.root],
  [1,'How heavy is the cat?',[
    `${T()} is our guess: the weight of the cat. Many people say 8 kg at once, because 74 − 66 = 8.`,
@@ -881,7 +867,7 @@ function place(scroll){
   if(scrollY!==y0)scrollTo(0,y0);                                                                       // the page was shorter for a moment
   const both=[...own.map(rect),rect(cap)];main.classList.remove('still');
   if(phone&&scroll){                                                                                   // the page moves until the thing and its caption are in sight, below the knobs that move along
-    const knobs=$('.graph>.col:first-of-type',stage),[,top,,bottom]=join(both),roof=8+(knobs&&!own.some(e=>knobs.contains(e))?knobs.offsetHeight:0),room=innerHeight-$('#next').offsetHeight-.8*rem-8;
+    const knobs=$('.graph>.col:first-of-type',stage),[,top,,bottom]=join(both),roof=8+(knobs&&!own.some(e=>knobs.contains(e))?knobs.offsetHeight:0),room=innerHeight-$('footer').offsetHeight-8;
     const d=bottom>room?bottom-room:top<roof?top-roof:0;if(d)scrollBy(0,top-d<roof&&bottom-top<room-roof?top-roof:d);
   }
 }
@@ -899,7 +885,6 @@ function draw(){
   $('#n').textContent=`${at+1} of ${S.length}`;$('#list').value=at;$('#pips').innerHTML=steps().length>1?'<i></i>'.repeat(steps().length):'';
   [...$('#tabs').children].forEach((x,i)=>x.classList.toggle('on',i===p));
   $('#dots').replaceChildren(...S.flatMap((x,i)=>{if(x[0]!==p)return[];const d=el(`<button aria-label="${x[1]}" title="${x[1]}" class="${i===at?'on':''}"></button>`);d.onclick=()=>go(i);return[d]}));
-  $$('#mode button').forEach(x=>x.classList.toggle('on',x.value===mode));$('#mode').classList.toggle('hide',!$('.ctl:not(.locked)',stage));
   tell(false);
 }
 const address=()=>history.replaceState(null,'','#'+(at+1)+(step?'.'+(step+1):''));
@@ -908,10 +893,9 @@ const move=d=>{if(step+d>=0&&step+d<steps().length){step+=d;address();tell(d>0)}
 PARTS.forEach((t,i)=>{const b=el(`<button>${i+1} ${t}</button>`);b.onclick=()=>go(S.findIndex(x=>x[0]===i));$('#tabs').append(b);
   const g=el(`<optgroup label="${i+1} ${t}"></optgroup>`);S.forEach((x,j)=>{if(x[0]===i)g.append(el(`<option value="${j}">${j+1} ${x[1]}</option>`))});$('#list').append(g)});
 $('#list').onchange=e=>go(+e.target.value);
-for(const[v,t]of[['knob','Knob'],['slider','Slider'],['steps','− +']]){const b=el(`<button value="${v}">${t}</button>`);b.onclick=()=>{mode=v;const s=step;draw();step=s;tell(false)};$('#mode').append(b)}
 $('#back').onclick=()=>move(-1);$('#next').onclick=()=>move(1);
 if(!document.fullscreenEnabled)$('#full').remove();else $('#full').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch(()=>{})}catch{}};
-addEventListener('keydown',e=>{if(e.target.closest('input,select'))return;if(e.key==='ArrowRight'||e.key==='PageDown')move(1);else if(e.key==='ArrowLeft'||e.key==='PageUp')move(-1)});
+addEventListener('keydown',e=>{if(e.target.closest('select'))return;if(e.key==='ArrowRight'||e.key==='PageDown')move(1);else if(e.key==='ArrowLeft'||e.key==='PageUp')move(-1)});
 let across=innerWidth;
 addEventListener('resize',()=>{if(narrow.matches&&innerWidth===across)return;across=innerWidth;if(S[at][5])place();else tallest();refresh()});
 const hash=()=>{const[i,s]=location.hash.slice(1).split('.').map(Number);return i>=1&&i<=S.length?[i-1,(s||1)-1]:[0,0]};
