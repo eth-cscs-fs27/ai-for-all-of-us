@@ -119,7 +119,7 @@ export const blocks: Block[] = [
         label: 'The sketching loop',
         url: viz('sketching-loop'),
         kind: 'viz',
-        note: 'Four requests to an AI: tests, a first sketch, a script that tests it, and a loop that repeats until all the tests pass.',
+        note: 'Four prompts to an AI: tests, a first sketch, a script that tests it, and a loop that repeats until all the tests pass.',
       },
     ],
   },

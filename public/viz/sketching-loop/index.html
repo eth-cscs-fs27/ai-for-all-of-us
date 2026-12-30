@@ -26,7 +26,7 @@ code{font:.93em var(--mono)}
 header,main,footer{width:100%;max-width:80rem;margin:0 auto;padding-inline:1rem}
 header{display:flex;gap:.3rem;padding-top:.4rem}
 #tabs{display:flex;gap:.3rem;flex:1}
-#tabs button,#full{border:.125rem solid var(--ink);background:none;padding:.35rem .6rem;font-weight:700;font-size:.94rem;line-height:1.15;text-align:left}
+#tabs button,#full{border:.125rem solid var(--ink);background:none;padding:.35rem .45rem;white-space:nowrap;font-weight:700;font-size:.94rem;line-height:1.15;text-align:left}
 #tabs button{flex:1 1 auto}
 #tabs button.on{background:var(--ink);color:#fff}
 #list{display:none;flex:1;text-overflow:ellipsis;padding:.5rem;border:.125rem solid var(--ink);background:none;font-weight:700;font-size:1rem}
@@ -54,8 +54,8 @@ footer{display:flex;align-items:center;gap:.6rem;padding-block:.4rem .6rem}
 .lit>.edge{stroke-width:4}
 .halo{visibility:hidden}.lit>.halo{visibility:visible}
 .floor{fill:none}.lit>.floor{fill:var(--lit)}
-.ask.lit,.site.lit,.file.lit,.screen.lit,.win.lit,.bill.lit,.prompt.lit{box-shadow:0 0 0 .16rem var(--c,var(--ink))}
-.bar.lit,.row.lit,.code .lit,.lines .lit,.who.lit,.ask .lit,.screen.lit,.signed.lit,.step.lit{background:var(--lit)}
+.ask.lit,.site.lit,.file.lit,.screen.lit,.office.lit,.term.lit,.week.lit,.msg.lit{box-shadow:0 0 0 .16rem var(--c,var(--ink))}
+.bar.lit,.row.lit,.code .lit,.lines .lit,.who.lit,.ask .lit,.screen.lit,.ans.lit,.term .lit,.sketch.lit,.need .lit{background:var(--lit)}
 
 /* the four pictures with columns */
 svg{display:block;width:100%;height:auto}
@@ -108,28 +108,65 @@ svg text{font-family:Helvetica,Arial,sans-serif}
 .table{display:grid;grid-template-columns:auto auto auto;font-size:1.6rem}
 .table>*{padding:1rem 1.6rem;border-top:.125rem solid var(--pale)}
 .table>:nth-child(-n+3){border:0}
-.win{width:40rem;border:.14rem solid var(--ink);background:#fff;font-size:1.25rem}
-.win .bar{font-size:1.4rem}
-.win .in{padding:.5rem 1.4rem 1.4rem}
-.signed{display:table;margin:0 -.4rem 0 auto;padding:.1rem .4rem}
-.day{display:flex;justify-content:space-between;align-items:baseline;margin:.7rem 0 .5rem}
-.day b{font-size:1.6rem}
-.times{display:flex;justify-content:space-between}
-.times span{border:.14rem solid var(--ink);width:4.9rem;text-align:center;line-height:2.2rem;background:#fff}
-.times .off{background:#ddd;border-color:var(--pale);color:var(--grey)}
-.times .gone{color:var(--grey);text-decoration:line-through;border-color:var(--pale)}
-.times .lit{box-shadow:0 0 0 .16rem var(--ink)}
-.book{display:table;margin:.9rem 0 4.6rem auto;border:.14rem solid var(--ink);background:var(--ink);color:#fff;font-weight:700;padding:.3rem 1.8rem}
-.bill{border:.14rem solid var(--ink);padding:.6rem 1rem;display:grid;grid-template-columns:1fr auto;row-gap:.15rem}
-.bill b:first-child{grid-column:1/3;font-size:1.4rem;padding-bottom:.2rem}
-.bill>:nth-child(even){grid-column:1}.bill>:nth-child(odd):not(:first-child){text-align:right}
-.bill>:nth-last-child(-n+2){border-top:.125rem solid var(--ink);font-weight:700;padding-top:.15rem}
-.prompts{display:grid;grid-template-columns:14.5rem 45rem 16rem;gap:.7rem 1.25rem;align-items:center;align-content:center}
-.prompts .who{position:absolute;left:0;top:-2.6rem}                          /* on the line of the title: the prompts need the height */
-.step{font-size:1.25rem;line-height:1.35;padding:.2rem .4rem}
-.prompt{border:.14rem solid var(--ink);border-radius:1.1rem;background:#f3f3f3;display:flex;align-items:center;gap:.8rem;padding:.45rem .6rem .45rem 1.1rem;font-size:1.1rem;line-height:1.38}
-.text{flex:1;white-space:pre-wrap;outline-offset:.2rem;cursor:text}
-.copy{width:5.4rem;padding:.3rem 0;text-align:center}
+.alone{width:35rem}
+/* the website of the office, in em */
+.office{width:36em;border:.14rem solid var(--ink);background:#fff;--m:8.6em}
+.office .bar,.term .bar{justify-content:flex-start}
+.clock{margin-left:auto;font-weight:400}
+.office .in{padding:.5em .9em .8em}
+.msg{border:.1em solid var(--ink);min-height:var(--m);padding:.4em .7em;font-size:1.12em;line-height:1.35;margin:.3em 0 .5em}
+.ans{display:flex;justify-content:space-between;align-items:center;height:2.8em;padding:0 .4em;margin-bottom:.4em;line-height:1.3}
+.ans .long{width:7em}
+.ans .q{font-size:1.9em;font-weight:700;line-height:1}
+.ans b{display:inline-block;width:5.4em}
+.book{flex:none;border:.1em solid var(--ink);background:var(--ink);color:#fff;font-weight:700;padding:.25em 1.3em}
+.week{display:grid;gap:.32em}
+.week>div{display:grid;grid-template-columns:repeat(5,1fr);gap:.4em;text-align:center}
+.week b{font-size:.95em}
+.week span{border:.1em solid var(--ink);line-height:1.5em}
+.week .late{background:#ddd;border-color:var(--pale);color:var(--grey)}
+.week .gone{color:var(--grey);text-decoration:line-through;border-color:var(--pale)}
+.week .right{outline:.16em dashed var(--ink);outline-offset:.02em;border-color:#fff;font-weight:700}
+.week .booked{background:var(--ink);color:#fff;font-weight:700}
+.week .wrong{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700}
+.large .office{font-size:1.2rem;--m:3.85em}.work .office{font-size:.9167rem}
+
+/* a terminal window */
+.term{border:.14rem solid var(--ink);background:#fff;width:100%}
+.term .in{font:1rem/1.45 var(--mono);padding:.7rem .8rem 1rem;display:grid;gap:.7rem}
+.term .in>div{white-space:pre-wrap;overflow-wrap:anywhere;padding:.15rem .3rem}
+.typed{display:flex;gap:.6rem;align-items:flex-start;font-weight:700}
+.typed span{flex:1}
+.copy{border:.125rem solid var(--ink);background:#fff;font:700 1rem/1.3 Helvetica,Arial,sans-serif;width:5rem;padding:.3rem 0;text-align:center;flex:none}
+.large .term{width:46rem}.large .term .in{font-size:1.2rem}
+
+.typed em{font-style:normal;font-weight:400;color:var(--grey);margin-left:.3em}
+.cursor{display:inline-block;width:.6em;height:1.1em;background:var(--ink);vertical-align:text-bottom}
+.need{width:78rem;font-size:1.15rem;align-self:start}
+.need>div{display:grid;grid-template-columns:8.5rem 1fr 1fr;gap:0 1.2rem;align-items:center;padding:.55rem .6rem;border-top:.125rem solid var(--pale)}.need>:first-child{border:0}
+.cmd{display:flex;align-items:center;gap:.6rem}.cmd code{flex:1;font-size:.95rem}
+
+/* the four lines and the ring on the left, what one types and sees in the middle */
+.work{display:grid;grid-template-columns:27.5rem 33rem 16rem;gap:.75rem;align-items:center;height:35rem}
+.work .ask{font-size:1.1rem;line-height:1.42;padding:.8rem 1rem .9rem;border-radius:1.1rem}
+.work .ask::before{display:none}
+.text{outline-offset:.2rem;cursor:text}
+.text span{display:block;padding:.1rem .3rem;margin:0 -.3rem .35rem}
+.work .ask .copy{display:block;margin:.4rem 0 0 auto}
+.small-ring{width:22.8rem;margin:0 auto}
+.rows{margin-top:.6rem;display:grid;gap:.28rem}
+.sketch{display:flex;align-items:center;gap:.5rem;font:.95rem/1 var(--mono);padding:.24rem .3rem}
+.sketch>span{width:6.5rem}.sketch>b{width:1.5rem;text-align:right}
+.sketch i{flex:1;display:grid;grid-template-columns:repeat(20,1fr);gap:.12rem}
+.add i{grid-template-columns:repeat(21,1fr)}
+.sketch u{height:.82rem;border:.09rem solid var(--ok);background:var(--ok)}
+.said{width:100%}.said .code{--f:1.12rem;--l:1.55}.said .code div{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:calc(.55rem + 2ch);text-indent:-2ch}
+.sketch u.next{border-color:var(--bad);background:var(--bad)}.sketch u.more{border-color:var(--bad);background:#fff}
+
+.four{display:grid;grid-template-columns:14.5rem 46rem;gap:.6rem .75rem;align-items:center;align-content:center;width:78rem;height:35rem}
+.four .step{font-size:1.15rem;padding:.3rem .4rem}.four .step.lit{background:var(--lit);font-weight:700}
+.four .ask{display:flex;gap:.9rem;align-items:center;padding:.5rem .9rem;font-size:1rem;line-height:1.36;border-radius:.9rem}.four .ask::before{display:none}
+.four .text{flex:1}.four .text span{display:inline;padding:0;margin:0}.four [data-t=prompt1] .text span{display:block}.four [data-t=prompt1] .copy{align-self:flex-start}
 
 @media(max-width:860px){
  #tabs,#dots{display:none}#list{display:block}
@@ -139,8 +176,8 @@ svg text{font-family:Helvetica,Arial,sans-serif}
  #stage,#picture{display:block;min-height:0}.three{height:auto}
  .wide,.three{grid-template-columns:minmax(0,1fr);gap:1.1rem}
  .wide>:empty,.three>:empty{display:none}
- #cap,.prompts .cap{position:static;font-size:1.12rem;margin-top:.8rem}
- .wide>#cap,.three>#cap{margin-top:-.3rem}
+ #cap{position:static;font-size:1.12rem;margin-top:.8rem}
+ .wide>#cap,.three>#cap,.work>#cap{margin-top:-.3rem}
  .big,.wide .site{font-size:min(calc((100vw - 2rem)/23.6),1.3rem);--h:21em}
  .site{margin:0 auto}
  .lines li{font-size:min(1.02rem,3.9vw)}
@@ -153,11 +190,16 @@ svg text{font-family:Helvetica,Arial,sans-serif}
  .short .code{min-height:0}
  .out{justify-content:center;font-size:2rem}.out svg{transform:rotate(90deg);width:2.4rem}
  .table{font-size:.98rem;grid-template-columns:auto 1fr 1fr}.table>*{padding:.6rem .4rem}
- .win{width:100%;font-size:1.06rem}.win .bar{font-size:1.2rem}.win .in{padding:.4rem .8rem .9rem}
- .times{flex-wrap:wrap;justify-content:flex-start;gap:.5rem}.times span{width:4.4rem}.book{margin-bottom:1rem}
- .prompts{grid-template-columns:minmax(0,1fr);gap:.5rem}.prompts .who{position:static}
- .prompt{flex-wrap:wrap;justify-content:flex-end;padding:.6rem .8rem}.text{flex:1 0 100%}
- .prompts .cap{margin-bottom:.8rem}
+ .alone{width:min(100%,24rem);margin:0 auto}
+ .work{height:auto;display:flex;flex-direction:column;align-items:stretch;gap:1.1rem}.work>:empty{display:none}
+ .work .left{display:contents}.work .small-ring,.work .rows{order:3;width:100%}
+ .large .office,.work .office{width:100%;font-size:min(calc((100vw - 2rem)/24),1.1rem);--m:0}
+ .office .bar{font-size:.86em;white-space:nowrap}.office .bar i{display:none}.office .bar b{padding:0}.book{padding:.25em .8em}
+ .office .in{padding:.5em .6em .8em}.week>div{gap:.2em}.week b{font-size:.82em}.ans{height:auto;padding:.3em 0}
+ .large .term{width:100%}.term .in,.large .term .in{font-size:.92rem}
+ .need{width:100%;font-size:1rem}.need>div{grid-template-columns:minmax(0,1fr);gap:.2rem;padding:.5rem .3rem}.need>:first-child{display:none}.cmd code{overflow-wrap:anywhere;font-size:.86rem}
+ .four{width:auto;height:auto;grid-template-columns:minmax(0,1fr);gap:.4rem}.four .ask{flex-wrap:wrap;justify-content:flex-end;margin-bottom:.8rem}.four .text{flex:1 0 100%}
+ .sketch i{gap:.06rem}.sketch>span{width:5.6rem;font-size:.85rem}
 }
 </style>
 </head>
@@ -173,116 +215,122 @@ svg text{font-family:Helvetica,Arial,sans-serif}
      floor, direction, pressed: what is pressed on the website. program: the sketch that answers (or "0", "floor"). tag: at which of the floors it looks at the tag stands, counted from 0. works: the buttons can be pressed; trace: then with tag and line. -->
 <script type="application/json" id="story">
 {
-"parts":["The elevator","Overview of Python","① Tests","② First sketch","③ Report","④ Loop","Claude Code","Your turn"],
+"parts":["The elevator","The loop","Overview of Python","① Tests","② First sketch","③ Report","④ Loop","The office","Set-up","Your turn"],
 "lines":["① Write the tests.","② Let the small LLM write a sketch.","③ Test the sketch and write a report.","④ Repeat ② and ③ until all the tests pass."],
-"line2":"② Let Claude Code write a sketch.",
-"asks":{
+"line2":"② Let a second Claude Code write a sketch.",
+"prompts":{
  "elevator":{
-  "1":"Write tests for the program of an elevator, in the file tests.py. The program is a local website. I enter the floor, the direction and the pressed buttons, and the website tells me the next stop. The elevator turns round only when nobody wants to go further.",
-  "2":"Let the small LLM write a first sketch of the program, in the file elev_1.py. It should pass the tests.",
-  "3":"Write a bash script, test.sh. It runs the tests on a sketch and writes a report: which tests pass, and which one is the first to fail. Run it on elev_1.py.",
-  "4":"Write a bash script, loop.sh. It repeats two steps: the small LLM writes the next sketch from its last sketch and the report, then test.sh tests it. Each sketch deals only with the first test that fails. It stops when all the tests pass."},
+  "1":"Write tests for the program of an elevator, in the file tests.py. The program is a local website. I enter the floor, the direction and the pressed buttons, and the website tells me the next stop. The elevator turns round only when nobody wants to go further. When nobody has pressed a button, it stays where it is. Write this description into the file elevator.md too.",
+  "2":"Let the small LLM write the program, in the file elev_1.py, as well as it can. It gets elevator.md, but it does not see the tests.",
+  "3":"Write a bash script, test.sh. It runs the tests on a sketch and writes a report: how many tests pass, which one is the first to fail, what it expected and what happened. Run it on elev_1.py.",
+  "4":"Write a bash script, loop.sh. It repeats two steps: the small LLM writes the next sketch, then test.sh tests it. The small LLM gets only elevator.md, its last sketch and the report, and repairs only what the report names. The loop stops when all the tests pass."},
  "again":{
-  "2":"Let the small LLM write the next sketch, elev_2.py. Give it its last sketch and the report.",
+  "2":"Let the small LLM write the next sketch, elev_2.py. It gets only elevator.md, its last sketch and the report, and repairs only what the report names.",
   "3":"Run test.sh on elev_2.py."},
  "office":{
-  "1":"Write six tests for the program of an accountant's office, in the file tests.py, from the simplest to the hardest. The program is a local website. The tests use its links and forms, as a client does, and set the date and time themselves. Everybody sees the free times of a day, Monday to Friday, 09:00 to 12:00 and 13:00 to 17:00. Clients book an hour, at least 24 hours ahead. A time that is taken is no longer offered. An hour costs CHF 180 plus 8.1 % VAT, and at the end of the month each client gets an invoice. Clients see only their own appointments and invoices.",
-  "2":"Write a first sketch of the program, in the file office_1.py. It only shows the free times. Do not run the tests yet.",
-  "3":"Write a bash script, test.sh. It runs the tests on a sketch and writes a report: which tests pass, and which one is the first to fail. Run it on office_1.py.",
-  "4":"Write a bash script, loop.sh. It repeats two steps: Claude Code writes the next sketch from its last sketch and the report, then test.sh tests it. Each sketch deals only with the first test that fails. It stops when all the tests pass."}},
+  "1":["An accountant's office needs a program, a local website. Everybody sees the free times of a day, Monday to Friday, 09:00 to 12:00 and 13:00 to 17:00. Clients write in their own words when they want to come, and the program books the hour, at least 24 hours ahead. A time that is taken is no longer offered. The messages are confidential and never leave the computer. The program needs only Python.","Write this into the file office.md, word for word, and add only the names that the tests use.","Then write twenty strict tests into the file tests.py, from the simplest to the hardest.","Each one is a message as people really write it, with one clear meaning.","The tests use the website as a client does, and set the date and time themselves."],
+  "2":["Let a second Claude Code write the program, in the file office_1.py, as well as it can.","It gets office.md, but it does not see the tests.","Do not run the tests yet."],
+  "3":["Write a bash script, test.sh.","It runs the tests on a sketch and writes a report: how many tests pass, which one is the first to fail, what it expected and what happened.","Run it on office_1.py."],
+  "4":["Write a bash script, loop.sh.","It repeats two steps: the second Claude Code writes the next sketch, then test.sh tests it.","The second Claude Code gets only office.md, its last sketch and the report, and repairs only what the report names.","The loop stops when all the tests pass."]}},
 "files":{
- "tests.py":[
-  "assert next_stop(0, \"up\", [4]) == 4",
-  "assert next_stop(0, \"up\", [6, 2]) == 2",
-  "assert next_stop(3, \"up\", [2, 6]) == 6",
-  "assert next_stop(5, \"up\", [1, 3]) == 3",
-  "assert next_stop(5, \"down\", [1, 6, 3]) == 3",
-  "assert next_stop(2, \"down\", [5, 3]) == 3",
-  "assert next_stop(4, \"up\", []) == 4"],
- "elev_1.py":[
-  "def next_stop(floor, direction, pressed):",
-  "    while floor not in pressed:",
-  "        if direction == \"up\":",
-  "            floor = floor + 1",
-  "        else:",
-  "            floor = floor - 1",
-  "    return floor"],
- "elev_4.py":[
-  "def next_stop(floor, direction, pressed):",
-  "    if pressed == []:",
-  "        return floor",
-  "    while floor not in pressed:",
-  "        if floor == 8:",
-  "            direction = \"down\"",
-  "        if floor == 0:",
-  "            direction = \"up\"",
-  "        if direction == \"up\":",
-  "            floor = floor + 1",
-  "        else:",
-  "            floor = floor - 1",
-  "    return floor"],
- "report 1":[
-  "test 1   passed",
-  "test 2   passed",
-  "test 3   passed",
-  "test 4   FAILED",
-  "         floor 5, going up, buttons 1 and 3",
-  "         should be 3, no answer"]},
-"new":{
- "2":["        if floor == 8:","            direction = \"down\""],
- "3":["        if floor == 0:","            direction = \"up\""],
- "4":["    if pressed == []:","        return floor"]},
+ "tests.py":["assert next_stop(0, \"up\", [4]) == 4","assert next_stop(0, \"up\", [6, 2]) == 2","assert next_stop(3, \"up\", [2, 6]) == 6","assert next_stop(5, \"up\", [1, 3]) == 3","assert next_stop(5, \"down\", [1, 6, 3]) == 3","assert next_stop(2, \"down\", [5, 3]) == 3","assert next_stop(4, \"up\", []) == 4"],
+ "elev_1.py":["def next_stop(floor, direction, pressed):","    while floor not in pressed:","        if direction == \"up\":","            floor = floor + 1","        else:","            floor = floor - 1","    return floor"],
+ "elev_4.py":["def next_stop(floor, direction, pressed):","    if pressed == []:","        return floor","    while floor not in pressed:","        if floor == 8:","            direction = \"down\"","        if floor == 0:","            direction = \"up\"","        if direction == \"up\":","            floor = floor + 1","        else:","            floor = floor - 1","    return floor"],
+ "report 1":["elev_1.py: 4 of 7 tests pass.","","First failure: test 4","Question: floor 5, up, buttons 1 and 3","Expected: 3","Happened: no answer"]},
+"new":{"2":["        if floor == 8:","            direction = \"down\""],"3":["        if floor == 0:","            direction = \"up\""],"4":["    if pressed == []:","        return floor"]},
 "site":{"name":"Elevator","floor":"floor","direction":"direction","pressed":"pressed buttons","screen":"next stop","none":"no answer"},
 "note":"The four sketches are written by hand for this page, after a recorded run of a small LLM, Qwen2.5-Coder with 7 billion parameters.",
-"table":[
- ["","The square root of 47","The elevator"],
- ["Guess","7","the first sketch"],
- ["Check","7 × 7 = 49, which is 2 too much","the tests, and the report"],
- ["Correct","6.8","the next sketch"],
- ["Stop","when the loss is close to 0","when all the tests pass"]],
-"office":{"name":"Muster Treuhand","day":"Tuesday","times":["09:00","10:00","11:00","13:00","14:00","15:00","16:00"],"now":"Now: Monday, 11:00","late":["09:00","10:00"],"book":"Book","taken":"14:00",
- "invoice":["Invoice, February","1 hour","CHF 180.00","VAT 8.1 %","CHF 14.58","Total","CHF 194.58"],"signed":"Signed in: Anna"},
-"things":{
- "The name of the window":"window","floor":"floor","direction":"direction","pressed buttons":"pressed","next stop":"screen","Floor 3 in the building":"level3","The cabin":"cabin","The building":"building","The tag":"tag","The website":"site",
- "The answer":"answer","The folded line":"fold","The file":"file","The code":"file",
- "Claude Code":"claude","The request":"request","The words \"local website\" in the request":"local","The new lines":"new","The arrow at the lines":"back",
- "tests.py":"tests","The small LLM":"model","Claude Code in the ring":"model","The sketch":"sketch","test.sh":"script","The report":"report","you":"centre","loop.sh":"centre",
- "The times":"early late rest taken","09:00 and 10:00":"late","14:00":"taken","The invoice":"invoice","\"Signed in: Anna\"":"signed",
- "Prompt ①":"prompt1","Prompt ②":"prompt2","Prompt ③":"prompt3","Prompt ④":"prompt4"},
+"table":[["","The square root of 47","The elevator"], ["Guess","7","the first sketch"], ["Check","7 × 7 = 49, which is 2 too much","the tests, and the report"], ["Correct","6.8","the next sketch"], ["Stop","when the loss is close to 0","when all the tests pass"]],
+"names":{"plain":{"description":"description","tests":"tests","sketch":"sketch","script":"check","report":"report","loop":""},"elevator":{"description":"elevator.md","tests":"tests.py","sketch":"elev_#.py","script":"test.sh","report":"report #","loop":"loop.sh"},"office":{"description":"office.md","tests":"tests.py","sketch":"office_#.py","script":"test.sh","report":"report #","loop":"loop.sh"}},
+"models":{"ai":["AI"],"small":["small LLM"],"claude":["second","Claude Code"]},
+"fails":{"elevator":[[4, 6, 7], [6, 7], [7], []],"office":[[14, 15, 16, 17, 18, 19, 20], [15, 16, 17, 18, 19, 20], [16, 17, 18, 19, 20], [17, 18, 19, 20], [18, 19, 20], [19, 20], [20], [], []],"more":{"8":[21],"9":[]}},
+"office":{"name":"Muster Treuhand","question":"When would you like to come? Write it in your own words.","book":"Book"},
+"messages":{
+ "2":{"at":"2026-03-02 08:00","text":"Hi, could I come on Wednesday at 3pm? Thanks, Laura Meier","taken":[],"right":"2026-03-04 15:00"},
+ "6":{"at":"2026-09-15 11:30","text":"Could we do Friday at noon? I can come over in my lunch break.","taken":[],"right":null,"day":"2026-09-18"},
+ "9":{"at":"2026-03-02 08:00","text":"hi can i come wendsday nxt week at 9 in the mornig? thx","taken":[],"right":"2026-03-11 09:00"},
+ "12":{"at":"2026-05-08 09:00","text":"Please put me down for Tuesday at 10. Oh wait, that's when I'm at the dentist. Make it Wednesday, same time.","taken":[],"right":"2026-05-13 10:00"},
+ "13":{"at":"2026-03-02 08:00","text":"What's the earliest you still have on Thursday? I'll take it, whatever it is.","taken":["2026-03-05 09:00","2026-03-05 10:00"],"right":"2026-03-05 11:00"},
+ "14":{"at":"2026-11-10 13:15","text":"I'd like Friday at 2 if nobody has it yet, otherwise the hour after that.","taken":["2026-11-13 14:00"],"right":"2026-11-13 15:00","did":{"1":null}},
+ "15":{"at":"2026-05-12 10:00","text":"Could you fit me in on the first Monday in June, as soon as you're back from lunch?","taken":[],"right":"2026-06-01 13:00","did":{"2":"2026-06-01 09:00"}},
+ "16":{"at":"2026-12-28 09:00","text":"We're in the mountains until the 6th of January and I'm back in town the day after. Can I come by that day, first thing in the morning?","taken":[],"right":"2027-01-07 09:00","did":{"3":"2027-01-06 09:00"}},
+ "17":{"at":"2026-10-07 15:00","text":"Next week I only get away from the shop on Tuesday and Thursday. I just saw that my daughter has her school play on Tuesday, so it has to be the other one. 3 o'clock?","taken":[],"right":"2026-10-15 15:00","did":{"4":null}},
+ "18":{"at":"2026-03-09 11:00","text":"My husband is coming to you on Thursday the 19th at 2. Could I have the hour right after his, so that we only need to drive once?","taken":["2026-03-19 14:00"],"right":"2026-03-19 15:00","did":{"5":null}},
+ "19":{"at":"2026-03-02 08:00","text":"Do you also do the books for small restaurants? My cousin is seeing you on Thursday at 10 and speaks very highly of you. I don't need an appointment yet, just an answer.","taken":[],"right":null,"day":"2026-03-05","did":{"6":"2026-03-05 10:00"}},
+ "20":{"at":"2026-03-06 10:00","text":"The tax office wants my papers on Friday the 20th, so I have to see you before that. I can only get away on Mondays and Wednesdays, between 3 and 4 in the afternoon. Next week I'm abroad, and on Monday the 16th I'm in court all day. Please book me in for whatever is left.","taken":[],"right":"2026-03-18 15:00","did":{"7":null,"8":"2026-03-18 15:00"}},
+ "new":{"at":"2026-12-30 14:40","text":"My train gets in on Tuesday at twenty to three, and then it's ten minutes on foot to you. The first hour after that, please.","taken":[],"right":"2027-01-05 15:00","did":{"8":null,"9":"2027-01-05 15:00"}}},
+"report":{"name":"office_1_report.txt","lines":["office_1.py: 13 of 20 tests pass","","First to fail: test_14_second_choice","Now:      Tuesday 10 November 2026, 13:15","Taken:    Friday 13 November 2026, 14:00","Message:  I'd like Friday at 2 if nobody has it yet, otherwise the hour after that.","Expected: books Friday 13 November 2026, 15:00","Happened: books nothing"]},
+"terminals":{
+ "start":{"title":"Terminal","lines":["~ % mkdir office","~ % cd office","office % claude", ["Trust this folder?","/Users/anna/office","","Files here can run code without asking.","","❯ No, exit","  Yes, I trust this folder"]]},
+ "ready":{"title":"Terminal","lines":[["Claude Code","~/office"],"❯ |Try \"create a util logging.py that…\""]},
+ "read":{"title":"Claude Code","lines":["office.md and tests.py are written. All 20 tests fail for now, because office.py does not exist yet.","❯ Show me the twenty messages and their right hours."]},
+ "second":{"title":"Claude Code","lines":["The second Claude Code is now writing office_1.py. It works in a separate folder that holds only office.md, and it was told to stay in that folder.","The second Claude Code has written the program, and it is in your folder as office_1.py (1,530 lines, Python only). I have not run the tests."]},
+ "loop":{"title":"Claude Code","lines":["❯ ! ./loop.sh", ["office_1.py: 13 of 20 tests pass","","First to fail: test_14_second_choice","Now:      Tuesday 10 November 2026, 13:15","Taken:    Friday 13 November 2026, 14:00","Message:  I'd like Friday at 2 if nobody has it yet, otherwise the hour after that.","Expected: books Friday 13 November 2026, 15:00","Happened: books nothing","14:22 The second Claude Code writes office_2.py"], ["office_2.py: 14 of 20 tests pass","…","14:23 The second Claude Code writes office_3.py","Command did not complete within its 120s timeout and was moved to the background"]]},
+ "end":{"title":"Claude Code","lines":["The loop finished: office_8.py passes all 20 tests.","But it still misreads most new messages of the same difficulty, so I would not give it to clients yet.","Do you want to allow a local language model, or keep \"only Python\"?","❯ |Allow a local language model and update office.md and tests.py","❯ Open the finished website in my browser."]},
+ "new":{"title":"Claude Code","lines":["❯ The website gets this message wrong: \"My train gets in on Tuesday at twenty to three, and then it's ten minutes on foot to you. The first hour after that, please.\" The right hour is Tuesday at 15:00. Add it to the tests and start the loop again.","The message is now test 21, and the loop is running again from office_8.py."]}},
+"laptop":[
+ ["","On a Mac","On Windows"],
+ ["Account","your own, with a paid plan","your own, with a paid plan"],
+ ["Terminal","Cmd + Space, type Terminal, press Enter","Win + X, choose Terminal or Windows PowerShell"],
+ ["Claude Code","`curl -fsSL https://claude.ai/install.sh | bash`","`irm https://claude.ai/install.ps1 | iex`"],
+ ["Python","`python3 --version`","`python --version`"],
+ ["Bash","already there","Git for Windows, from git-scm.com"]],
+"things":{"The name of the window":"window","floor":"floor","direction":"direction","pressed buttons":"pressed","next stop":"screen","Floor 3 in the building":"level3","The cabin":"cabin","The building":"building","The tag":"tag","The website":"site","The description":"description","The AI":"model","The model":"model","The sketch":"sketch","The tests":"tests","The check":"script","test.sh":"script","The report":"report","The arrow in the centre":"centre","you":"centre","loop.sh":"centre","Claude Code":"claude","The prompt":"prompt","The words \"local website\" in the prompt":"local","The new lines":"new","The arrow at the lines":"back","The answer":"answer","The folded line":"fold","The file":"file","The code":"file","The week":"week","The message":"message","The hour":"hour","Monday":"monday","The row \"Account\"":"need1","The row \"Terminal\"":"need2","The row \"Claude Code\"":"need3","The row \"Python\"":"need4","The row \"Bash\"":"need5","The typed line":"typed","The empty line":"empty","The terminal":"terminal","Prompt ①":"prompt1","Prompt ②":"prompt2","Prompt ③":"prompt3","Prompt ④":"prompt4","Prompts ② to ④":"prompt2 prompt3 prompt4","Sketch 1":"row1","Sketch 8":"row8","Sketch 9":"row9"},
 "scenes":[
 {"part":0,"title":"A little website","view":"site","start":{"program":4,"works":true},"steps":[
  ["We're going to make a little website that simulates an elevator.","The name of the window",{}],
  ["Here we press the floor where the elevator is.","floor",{"floor":5}],
  ["Here the direction, up or down.","direction",{"direction":"down"}],
- ["Here the buttons that people have pressed.","pressed buttons",{"pressed":[7,3,8,1]}],
+ ["Here the buttons that people have pressed.","pressed buttons",{"pressed":[7, 3, 8, 1]}],
  ["And here the website tells us the next stop. What is it?","next stop",{"screen":"?"},"left"],
  ["3, the first pressed button on the way down.","Floor 3 in the building",{"screen":"answer","once":true}]]},
+
 {"part":0,"title":"The rule","view":"site","start":{"program":4,"works":true},"steps":[
- ["Now the elevator is on 3. What is the next stop?","The cabin",{"floor":3,"direction":"down","pressed":[7,8,1],"screen":"?","once":true}],
+ ["Now the elevator is on 3. What is the next stop?","The cabin",{"floor":3,"direction":"down","pressed":[7, 8, 1],"screen":"?","once":true}],
  ["1. It goes on in its direction.","next stop",{"screen":"answer","once":true},"left"],
- ["Now it is on 1. Nobody wants to go further down.","The cabin",{"floor":1,"pressed":[7,8],"screen":"?","once":true}],
+ ["Now it is on 1. Nobody wants to go further down.","The cabin",{"floor":1,"pressed":[7, 8],"screen":"?","once":true}],
  ["So it turns round: 7.","next stop",{"screen":"answer","once":true},"left"],
  ["This is the rule: the elevator turns round only when nobody wants to go further.","The building",{}]]},
 
-{"part":1,"title":"Behind the website: a function","view":"code","start":{"floor":5,"direction":"down","pressed":[7,3,8,1],"screen":"?","program":4},"steps":[
+{"part":1,"title":"The loop","view":"ring","start":{"world":"plain"},"steps":[
+ ["We do not program. We describe in words what the website has to do.","The description",{"description":true}],
+ ["An AI reads the description and writes a program. Its first try is called a sketch.","The sketch",{"model":"ai","sketch":1,"on":["dm","ms"]}],
+ ["Is the sketch right? For that we have tests: questions whose right answers we know.","The tests",{"tests":true}],
+ ["The computer puts these questions to the sketch.","The check",{"script":true,"on":["tx","sx"]}],
+ ["A report says which question went wrong first.","The report",{"report":{"n":1},"on":["xr"]}],
+ ["The AI gets its sketch and the report, and writes the next sketch.","The AI",{"on":["sm","rm"],"sketch":2}],
+ ["Then the questions again, and so on, until every answer is right.","The arrow in the centre",{"centre":"loop","sketch":4,"report":{"n":4},"on":["ms","sx","tx","xr","rm","sm"]}],
+ ["To build such a loop and let it run is called loop engineering.","The arrow in the centre",{}]]},
+
+{"part":1,"title":"You know this loop","view":"table","start":{},"steps":[
+ ["","",{"show":0}],
+ ["","",{"show":1}],
+ ["","",{"show":2}],
+ ["","",{"show":3}],
+ ["","",{"show":4}]]},
+
+{"part":2,"title":"Behind the website: a function","view":"code","start":{"floor":5,"direction":"down","pressed":[7, 3, 8, 1],"screen":"?","program":4},"steps":[
  ["A function works out the next stop. It is written in Python, a programming language.","next stop",{},"left"],
  ["A function has a name.","`next_stop`",{"call":"next_stop()"}],
  ["In the brackets goes what we have pressed. First the floor.","`5`",{"call":"next_stop(5)","lit":["floor"]}],
  ["Then the direction, a word in quotes.","`\"down\"`",{"call":"next_stop(5, \"down\")","lit":["direction"]}],
  ["Last the pressed buttons, a list in square brackets.","`[7, 3, 8, 1]`",{"call":"next_stop(5, \"down\", [7, 3, 8, 1])","lit":["pressed"]}],
  ["One thing comes out: the next stop.","`3`",{"out":true,"screen":"answer","lit":["screen"],"works":true}]]},
-{"part":1,"title":"How a function is written","view":"code","start":{"floor":5,"direction":"down","pressed":[7,3,8,1],"works":true},"steps":[
+
+{"part":2,"title":"How a function is written","view":"code","start":{"floor":5,"direction":"down","pressed":[7, 3, 8, 1],"works":true},"steps":[
  ["`def`: here begins a function, and this is its name.","`def next_stop`",{"code":["def next_stop(floor, direction, pressed):"]}],
  ["These three names stand for the three things that go in.","`floor, direction, pressed`",{}],
  ["`return`: this comes out. Here it is always 0.","Line 2",{"code":["def next_stop(floor, direction, pressed):","    return 0"],"program":"0"}],
  ["This elevator always goes to floor 0, whatever we press.","next stop",{"screen":"answer"}],
  ["`floor` stands for the floor that we have pressed, here 5. This elevator never moves.","Line 2",{"code":["def next_stop(floor, direction, pressed):","    return floor"],"program":"floor","once":true}]]},
-{"part":1,"title":"A question: if","view":"code","start":{"floor":5,"direction":"down","pressed":[7,3,8,1],"program":1,"tag":0},"steps":[
+
+{"part":2,"title":"A question: if","view":"code","start":{"floor":5,"direction":"down","pressed":[7, 3, 8, 1],"program":1,"tag":0},"steps":[
  ["`if` asks a question: is the direction up?","Line 1",{"code":["if direction == \"up\":"]}],
  ["If yes, this line: `floor` becomes one more.","Line 2",{"code":["if direction == \"up\":","    floor = floor + 1"]}],
  ["If no, this one: `floor` becomes one less.","Lines 3 and 4",{"code":["if direction == \"up\":","    floor = floor + 1","else:","    floor = floor - 1"]}],
  ["Our elevator goes down. `floor` was 5, and now it is 4.","The tag",{"tag":1},"left"]]},
-{"part":1,"title":"A repetition: while","view":"code","start":{"floor":5,"direction":"down","pressed":[7,3,8,1],"program":1,"tag":0},"steps":[
+
+{"part":2,"title":"A repetition: while","view":"code","start":{"floor":5,"direction":"down","pressed":[7, 3, 8, 1],"program":1,"tag":0},"steps":[
  ["`while` repeats the line below, as long as `floor` is not among the pressed buttons.","Line 1",{"code":["while floor not in pressed:"]}],
  ["Each time `floor` becomes one less.","Line 2",{"code":["while floor not in pressed:","    floor = floor - 1"]}],
  ["5 is not pressed. One less: 4.","The tag",{"tag":1},"left"],
@@ -290,12 +338,14 @@ svg text{font-family:Helvetica,Arial,sans-serif}
  ["3 is pressed, and the repetition ends.","The tag",{"lit":["light3"]},"left"],
  ["`def`, `return`, `if` and `while`: that is all the Python we need.","The code",{"lit":[]}]]},
 
-{"part":2,"title":"The first request: tests","view":"diagram","start":{},"steps":[
- ["We do not write the program ourselves. We ask Claude Code, an AI that writes files on your laptop and runs them.","Claude Code",{}],
- ["First we ask for tests. A test is a question together with its right answer.","The request",{"asked":1,"lit":["step1"],"box":["elevator",1]}],
- ["This is our little website. Local means: it runs only on this laptop.","The words \"local website\" in the request",{"building":true,"floor":5,"direction":"down","pressed":[7,3,8,1],"program":4,"screen":"answer"}],
- ["Claude Code writes the file tests.py.","tests.py",{"tests":true,"building":false}]]},
-{"part":2,"title":"Seven questions, seven answers","view":"code","start":{"file":"tests.py","program":4,"works":true},"steps":[
+{"part":3,"title":"The first prompt: tests","view":"diagram","start":{},"steps":[
+ ["We build this loop with Claude Code, an AI that writes files on your laptop and runs them.","Claude Code",{}],
+ ["First the tests. A test is a question together with its right answer.","The prompt",{"asked":1,"lit":["step1"],"box":["elevator", 1]}],
+ ["This is our little website. Local means: it runs only on this laptop.","The words \"local website\" in the prompt",{"building":true,"floor":5,"direction":"down","pressed":[7, 3, 8, 1],"program":4,"screen":"answer"}],
+ ["Claude Code writes our description into a file, elevator.md.","The description",{"description":true,"building":false}],
+ ["And it writes the tests into another file, tests.py.","The tests",{"tests":true}]]},
+
+{"part":3,"title":"Seven questions, seven answers","view":"code","start":{"file":"tests.py","program":4,"works":true},"steps":[
  ["The first test asks our function a question.","Line 1",{"test":1,"open":true}],
  ["Here is the right answer.","The answer",{},"right"],
  ["`assert` means: check that this is true.","The word `assert`",{}],
@@ -313,10 +363,12 @@ svg text{font-family:Helvetica,Arial,sans-serif}
  ["Then it stays where it is.","The answer",{},"right"],
  ["Do you agree with all seven? The tests say what we want, so we read them ourselves.","The file",{}]]},
 
-{"part":3,"title":"The second request: a first sketch","view":"diagram","start":{"like":"7.4","lit":[],"box":null},"steps":[
- ["For illustration, we're going to use a small LLM with 7 billion parameters, which fits on a laptop.","The small LLM",{"asked":2,"lit":["step2"],"box":["elevator",2],"model":"small"}],
- ["It gets the tests and writes the first sketch.","The sketch",{"sketch":1,"on":["tm","ms"]}]]},
-{"part":3,"title":"The first sketch","view":"code","start":{"file":"elev_1.py","floor":5,"direction":"down","pressed":[7,3,8,1],"program":1,"works":true,"trace":true,"tag":0},"steps":[
+{"part":4,"title":"The second prompt: a first sketch","view":"diagram","start":{"like":"9.5","lit":[],"box":null},"steps":[
+ ["For illustration, we're going to use a small LLM with 7 billion parameters, which fits on a laptop.","The model",{"asked":2,"lit":["step2"],"box":["elevator", 2],"model":"small"}],
+ ["It gets our description. It does not see the tests, as a pupil does not see the exam.","The description",{"on":["dm"]}],
+ ["It writes its first sketch.","The sketch",{"sketch":1,"on":["ms"]}]]},
+
+{"part":4,"title":"The first sketch","view":"code","start":{"file":"elev_1.py","floor":5,"direction":"down","pressed":[7, 3, 8, 1],"program":1,"works":true,"trace":true,"tag":0},"steps":[
  ["The part with the buttons and the screen is folded. The rest decides on the next stop.","The folded line",{}],
  ["As long as nobody wants to get off on this floor, the lines below are repeated.","Line 2",{}],
  ["They look at the next floor, up or down.","Lines 3 to 6",{}],
@@ -324,64 +376,151 @@ svg text{font-family:Helvetica,Arial,sans-serif}
  ["5, 4, 3. This time the sketch is right.","The tag",{"tag":2,"screen":"answer","once":true},"left"],
  ["Is it always right? The tests will tell us.","The file",{}]]},
 
-{"part":4,"title":"The third request: a script and a report","view":"diagram","start":{"like":"9.2","lit":[],"box":null},"steps":[
- ["A script is a list of commands that the computer runs one after the other.","The request",{"asked":3,"lit":["step3"],"box":["elevator",3]}],
+{"part":5,"title":"The third prompt: a script and a report","view":"diagram","start":{"like":"11.3","lit":[],"box":null},"steps":[
+ ["A bash script is a list of commands that the computer runs one after the other.","The prompt",{"asked":3,"lit":["step3"],"box":["elevator", 3]}],
  ["test.sh puts the seven questions to the sketch.","test.sh",{"script":true,"on":["tx","sx"]}],
- ["It writes a report.","The report",{"report":{"n":1,"pass":3},"on":["xr"]},"above"]]},
-{"part":4,"title":"The report","view":"code","start":{"file":"report 1","program":1,"works":true,"trace":true},"steps":[
- ["Three tests pass.","Lines 1 to 3",{}],
- ["The fourth fails.","Lines 4 to 6",{"floor":5,"direction":"up","pressed":[1,3],"screen":"?"}],
+ ["It writes a report.","The report",{"report":{"n":1},"on":["xr"]},"above"]]},
+
+{"part":5,"title":"The report","view":"code","start":{"file":"report 1","program":1,"works":true,"trace":true},"steps":[
+ ["Four of the seven tests pass.","Line 1",{}],
+ ["Test 4 is the first that fails.","Lines 3 to 6",{"floor":5,"direction":"up","pressed":[1, 3],"screen":"?"}],
  ["The sketch looks on 6, 7 and 8. Nobody has pressed there.","The tag",{"tag":3,"once":true},"left"],
  ["It goes on through the roof and never stops.","The tag",{"tag":6,"screen":"answer","once":true},"left"]]},
 
-{"part":5,"title":"Once more, by hand","view":"diagram","start":{"like":"11.3","lit":[],"box":null},"steps":[
- ["We ask for ② again. This time the small LLM also gets its sketch and the report.","you",{"centre":"you","lit":["step2"],"box":["again",2],"on":["sm","rm"]}],
+{"part":6,"title":"Once more, by hand","view":"diagram","start":{"like":"13.3","lit":[],"box":null},"steps":[
+ ["We ask for ② again. This time the small LLM also gets its sketch and the report.","you",{"centre":"you","lit":["step2"],"box":["again", 2],"on":["dm","sm","rm"]}],
  ["It writes the second sketch.","The sketch",{"sketch":2,"on":["ms"]}],
  ["Two lines are new: on floor 8, at the top, turn round.","The new lines",{"box":2}],
- ["We ask for ③ again. Five tests pass, and the sixth fails.","The report",{"lit":["step3"],"box":["again",3],"report":{"n":2,"pass":5},"on":["tx","sx","xr"]}],
- ["Now it goes through the ground.","The tag",{"building":true,"floor":2,"direction":"down","pressed":[5,3],"program":2,"tag":5,"screen":"answer"},"below"],
+ ["We ask for ③ again. Now five tests pass, and the first that fails is test 6.","The report",{"lit":["step3"],"box":["again", 3],"report":{"n":2},"on":["tx","sx","xr"]}],
+ ["Now it goes through the ground.","The tag",{"building":true,"floor":2,"direction":"down","pressed":[5, 3],"program":2,"tag":5,"screen":"answer"},"below"],
  ["So ② again, then ③ again. We always ask for the same two things.","you",{"lit":["step2","step3"],"box":null,"building":false}]]},
-{"part":5,"title":"The fourth request: a loop","view":"diagram","start":{"like":"13.6","lit":[]},"steps":[
- ["A program can do the asking. This is our last request.","The request",{"asked":4,"lit":["step4"],"box":["elevator",4]}],
+
+{"part":6,"title":"The fourth prompt: a loop","view":"diagram","start":{"like":"15.6","lit":[]},"steps":[
+ ["A program can do the asking. This is our last prompt.","The prompt",{"asked":4,"lit":["step4"],"box":["elevator", 4]}],
  ["Claude Code writes loop.sh. It takes your place.","loop.sh",{"centre":"loop","frame":true}],
  ["After ③ it goes back to ②, until all the tests pass.","The arrow at the lines",{"back":2,"box":null}]]},
-{"part":5,"title":"The loop runs","view":"diagram","start":{"like":"14.3","lit":[],"back":1},"steps":[
- ["② The small LLM gets its second sketch and the second report.","The small LLM",{"lit":["step2"],"on":["sm","rm"]}],
+
+{"part":6,"title":"The loop runs","view":"diagram","start":{"like":"16.3","lit":[],"back":1},"steps":[
+ ["② The small LLM gets its second sketch and the second report.","The model",{"lit":["step2"],"on":["dm","sm","rm"]}],
  ["Two lines are new: on floor 0, at the bottom, turn round too.","The new lines",{"sketch":3,"box":3,"on":["ms"]}],
- ["③ Six tests pass, and the seventh fails.","The report",{"lit":["step3"],"box":null,"report":{"n":3,"pass":6},"on":["tx","sx","xr"]}],
+ ["③ Six tests pass. Only test 7 still fails.","The report",{"lit":["step3"],"box":null,"report":{"n":3},"on":["tx","sx","xr"]}],
  ["Nobody has pressed a button. It looks up and down for ever.","The tag",{"building":true,"floor":4,"direction":"up","pressed":[],"program":3,"tag":20,"screen":"answer"},"above"],
  ["A test has failed, so the loop goes back to ②.","The arrow at the lines",{"back":2,"building":false}],
- ["Two lines are new: if no button is pressed, stay.","The new lines",{"back":1,"lit":["step2"],"sketch":4,"box":4,"on":["sm","rm","ms"]}],
- ["③ All seven tests pass.","The report",{"lit":["step3"],"box":null,"report":{"n":4,"pass":7},"on":["tx","sx","xr"]}],
+ ["Two lines are new: if no button is pressed, stay.","The new lines",{"back":1,"lit":["step2"],"sketch":4,"box":4,"on":["dm","sm","rm","ms"]}],
+ ["③ All seven tests pass.","The report",{"lit":["step3"],"box":null,"report":{"n":4},"on":["tx","sx","xr"]}],
  ["The loop stops.","loop.sh",{"lit":["step4"]}]]},
-{"part":5,"title":"The finished website","view":"code","start":{"file":"elev_4.py","note":true,"program":4,"works":true},"steps":[
+
+{"part":6,"title":"The finished website","view":"code","start":{"file":"elev_4.py","note":true,"program":4,"works":true},"steps":[
  ["This is the fourth sketch. It passes all seven tests.","The file",{}],
- ["And this is our little website. Try it.","The website",{"floor":5,"direction":"down","pressed":[7,3,8,1],"screen":"answer"}]]},
-{"part":5,"title":"You know this loop","view":"table","start":{},"steps":[
- ["","",{"show":0}],
- ["","",{"show":1}],
- ["","",{"show":2}],
- ["","",{"show":3}],
- ["","",{"show":4}]]},
+ ["And this is our little website. Try it.","The website",{"floor":5,"direction":"down","pressed":[7, 3, 8, 1],"screen":"answer"}]]},
 
-{"part":6,"title":"Another model in the loop","view":"diagram","start":{"like":"15.8","lit":[]},"steps":[
- ["Now Claude Code takes the place of the small LLM. The tests, the script and the loop stay.","Claude Code in the ring",{"model":"claude","sketch":0,"report":{"n":0,"pass":0}}],
- ["② It writes its first sketch.","The sketch",{"lit":["step2"],"sketch":1,"on":["tm","ms"]}],
- ["③ All seven tests pass at once.","The report",{"lit":["step3"],"report":{"n":1,"pass":7},"on":["tx","sx","xr"]}],
- ["The loop stops after one round. Now a larger project, in small steps.","loop.sh",{"lit":["step4"]}]]},
+{"part":7,"title":"The same loop with Claude Code","view":"diagram","start":{"like":"17.8","lit":[]},"steps":[
+ ["Now a second Claude Code takes the place of the small LLM. It knows nothing of our conversation.","The model",{"model":"claude","sketch":0,"report":{"n":0}}],
+ ["② It writes its first sketch.","The sketch",{"lit":["step2"],"sketch":1,"on":["dm","ms"]}],
+ ["③ All seven tests pass at once.","The report",{"lit":["step3"],"report":{"n":1,"all":true},"on":["tx","sx","xr"]}],
+ ["The rule of the elevator is clear, and one round is enough. Now we take a harder task.","loop.sh",{"lit":["step4"]}]]},
 
-{"part":7,"title":"A website for an office","view":"office","start":{},"steps":[
- ["Muster Treuhand, an accountant's office in Zurich, wants a website.","The name of the window",{"show":1}],
- ["Everybody sees the free times of a day.","The times",{"show":2}],
- ["Clients book an hour, at least 24 hours ahead.","09:00 and 10:00",{"show":3}],
- ["A time that is taken is no longer offered.","14:00",{"show":4}],
- ["At the end of the month each client gets an invoice.","The invoice",{"show":5}],
- ["Clients see only their own appointments and invoices.","\"Signed in: Anna\"",{"show":6}]]},
-{"part":7,"title":"The four prompts","view":"prompts","start":{},"steps":[
- ["Copy it, paste it into Claude Code and press Enter. Then read what the six tests check.","Prompt ①",{"show":1,"lit":["step1"]}],
- ["We begin small. The loop adds the rest.","Prompt ②",{"show":2,"lit":["step2"]}],
- ["Then read the report.","Prompt ③",{"show":3,"lit":["step3"]}],
- ["Type `! ./loop.sh` and press Enter. When the loop ends, ask for the website in your browser.","Prompt ④",{"show":4,"lit":["step4"]}]]}
+{"part":7,"title":"A website for an office","view":"large","start":{},"steps":[
+ ["Muster Treuhand, an accountant's office in Zurich, wants a website for its appointments.","The name of the window",{"mid":["office","2","site", 1]}],
+ ["Everybody sees the free times, from Monday to Friday.","The week",{"mid":["office","2","site", 2]}],
+ ["Clients write in their own words when they want to come.","The message",{"mid":["office","2","site", 3]}],
+ ["The program reads the message and books the hour.","The hour",{"mid":["office","2","site", 4]}],
+ ["A time that is taken is no longer offered.","The hour",{"mid":["office","2","site", 5]}],
+ ["Clients book at least 24 hours ahead. It is Monday, 08:00, so it is too late for the grey hours.","Monday",{"mid":["office","2","site", 6]}],
+ ["The messages are confidential and never leave the computer. So the program has to understand them by itself, without an AI on the Internet.","The message",{"mid":["office","2","site", 7]}]]},
+
+{"part":7,"title":"When do they want to come?","view":"large","start":{},"steps":[
+ ["","",{"mid":["office","9","ask"]}],
+ ["The Wednesday of next week is 11 March. We understand it in spite of the mistakes.","The hour",{"mid":["office","9","right"]}],
+ ["","",{"mid":["office","12","ask"]}],
+ ["They have changed their mind: Wednesday, at the same time.","The hour",{"mid":["office","12","right"]}],
+ ["","",{"mid":["office","6","ask"]}],
+ ["From 12:00 to 13:00 the office is closed. Here it is right to book nothing.","The answer",{"mid":["office","6","right"]}],
+ ["","",{"mid":["office","13","ask"]}],
+ ["09:00 and 10:00 are taken, so 11:00.","The hour",{"mid":["office","13","right"]}],
+ ["For us this is easy. For a program it is hard, because everybody writes differently.","The message",{}],
+ ["A message together with its right hour is a test. We need twenty of them.","The answer",{}]]},
+
+{"part":8,"title":"What your laptop needs","view":"laptop","start":{},"steps":[
+ ["You need your own Claude account. The free plan does not include Claude Code.","The row \"Account\"",{"show":1}],
+ ["The terminal is a window in which we type commands. It is already on your laptop.","The row \"Terminal\"",{"show":2}],
+ ["Copy this line into the terminal and press Enter. It installs Claude Code.","The row \"Claude Code\"",{"show":3}],
+ ["Our program needs Python. If this line shows a number, you have it. If not, get it from python.org.","The row \"Python\"",{"show":4}],
+ ["Our scripts are bash scripts. On Windows, Git for Windows runs them.","The row \"Bash\"",{"show":5}]]},
+
+{"part":8,"title":"Start Claude Code","view":"large","start":{},"steps":[
+ ["First a new folder. Everything that Claude Code writes will be in it.","The typed line",{"mid":["term","start", 1]}],
+ ["Now we go into the folder.","The typed line",{"mid":["term","start", 2]}],
+ ["This starts Claude Code. The first time it asks you to sign in, in the browser.","The typed line",{"mid":["term","start", 3]}],
+ ["It asks whether you trust the folder. The folder is new and empty: press the arrow down, then Enter.","\"Yes, I trust this folder\"",{"mid":["term","start", 4]}],
+ ["Now Claude Code waits for your first prompt. Grey words in this line are only a suggestion: they disappear as soon as you type.","The empty line",{"mid":["term","ready", 2]}]]},
+
+{"part":9,"title":"Your first prompt: tests","view":"work","start":{"world":"office"},"steps":[
+ ["Copy the prompt, paste it into Claude Code and press Enter.","Prompt ①",{"asked":1,"lit":["step1"],"mid":["prompt", 1]}],
+ ["While Claude Code works, we read the prompt. First comes the task, as we would explain it to a person.","\"An accountant's office needs a program\"",{}],
+ ["Claude Code writes this description into a file, office.md.","\"Write this into the file office.md\"",{"description":true}],
+ ["Then it writes the tests. It makes up twenty messages, and no real one is used.","\"Then write twenty strict tests\"",{"tests":true}],
+ ["Strict means: hard messages too. And everybody who reads a message finds the same hour.","\"Each one is a message\"",{}],
+ ["Each test also says which day it is. Otherwise nobody knows which day \"tomorrow\" is.","\"The tests use the website as a client does\"",{}],
+ ["When it has finished, type this. Do you agree with all twenty?","The typed line",{"mid":["term","read", 2]}]]},
+
+{"part":9,"title":"Your second prompt: a first sketch","view":"work","start":{"like":"24.7","lit":[]},"steps":[
+ ["The second prompt: a second Claude Code writes the program, as well as it can.","Prompt ②",{"asked":2,"lit":["step2"],"mid":["prompt", 2],"model":"claude"}],
+ ["It gets the description. It does not see the tests, as a pupil does not see the exam.","\"It gets office.md, but it does not see the tests.\"",{"on":["dm"]}],
+ ["It works in the background, in our run for 20 minutes.","The terminal",{"mid":["term","second", 1]}],
+ ["Wait for this message before you go on. It says that the first sketch is there.","The terminal",{"mid":["term","second", 2],"sketch":1,"on":["ms"]}],
+ ["1,530 lines of Python. Nobody has to read them: the tests check what the program does.","\"1,530 lines, Python only\"",{}]]},
+
+{"part":9,"title":"Your third prompt: a script and a report","view":"work","start":{"like":"25.5","lit":[]},"steps":[
+ ["The third prompt: a script tests the sketch and writes a report.","Prompt ③",{"asked":3,"lit":["step3"],"mid":["prompt", 3],"script":true,"on":["tx","sx"]}],
+ ["This is the report of our run. The first sketch passes 13 of the 20 tests.","Line 1",{"mid":["report"],"report":{"n":1},"on":["xr"]}],
+ ["And this is the first message that went wrong. In your run it is another one.","Lines 3 to 8",{}],
+ ["","",{"mid":["office","14","ask","report"]}],
+ ["14:00 is taken, so 15:00. The program does not understand \"the hour after that\" and books nothing.","The hour",{"mid":["office","14","run", 1]}]]},
+
+{"part":9,"title":"Your fourth prompt: a loop","view":"work","start":{"like":"26.5","lit":[]},"steps":[
+ ["The last prompt: a loop repeats ② and ③.","Prompt ④",{"asked":4,"lit":["step4"],"mid":["prompt", 4],"centre":"loop","frame":true}],
+ ["In each round the second Claude Code repairs only what the report names.","\"repairs only what the report names\"",{"on":["dm","sm","rm"]}],
+ ["Now we start the loop. The ! says that this is a command for the computer.","The typed line",{"mid":["term","loop", 1],"back":1}],
+ ["It shows the report, and the second Claude Code writes the next sketch.","The terminal",{"mid":["term","loop", 2]}],
+ ["After two minutes this line comes. It is not an error: the loop goes on in the background. Leave the window open.","\"Command did not complete\"",{"mid":["term","loop", 3]}]]},
+
+{"part":9,"title":"The loop runs","view":"work","start":{"like":"27.5","lit":["step2","step3"],"back":2},"steps":[
+ ["Each row is a sketch, and each square is one of the twenty tests.","Sketch 1",{"rows":1,"mid":["office","14","run", 1]},"below"],
+ ["","",{"rows":2,"mid":["office","15","ask","report"]}],
+ ["The office is back from lunch at 13:00. The program knows \"after lunch\", but it does not know \"back from lunch\".","The hour",{"mid":["office","15","run", 2]}],
+ ["","",{"rows":3,"mid":["office","16","ask","report"]}],
+ ["They are back on the 7th. The program books the 6th, the only date in the message.","The hour",{"mid":["office","16","run", 3]}],
+ ["","",{"rows":4,"mid":["office","17","ask","report"]}],
+ ["The other one is Thursday. The program does not find a day and books nothing.","The hour",{"mid":["office","17","run", 4]}],
+ ["","",{"rows":5,"mid":["office","18","ask","report"]}],
+ ["The hour after his is 15:00. The program reads only \"Thursday the 19th at 2\", and that hour is taken.","The hour",{"mid":["office","18","run", 5]}],
+ ["","",{"rows":6,"mid":["office","19","ask","report"]}],
+ ["Nobody asks for an appointment here. The program books the cousin's hour.","The answer",{"mid":["office","19","run", 6]}],
+ ["","",{"rows":7,"mid":["office","20","ask","report"]}],
+ ["Only Wednesday the 18th is left. The program says that the days do not go together, and books nothing.","The hour",{"mid":["office","20","run", 7]}],
+ ["The eighth sketch passes all twenty tests, and the loop stops.","Sketch 8",{"rows":8,"lit":["step4"],"back":1,"mid":["office","20","run", 8]}]]},
+
+{"part":9,"title":"All twenty tests pass","view":"work","start":{"like":"28.14"},"steps":[
+ ["Claude Code tells us when the loop has ended. Your loop can take more rounds than ours, or fewer.","\"The loop finished\"",{"mid":["term","end", 1]}],
+ ["It has also made up twelve new messages. The finished program understands only four of them.","\"But it still misreads most new messages\"",{"mid":["term","end", 2]}],
+ ["It asks whether the program may use an LLM on your laptop. We stay with Python and simply type our next line.","\"Do you want to allow a local language model\"",{"mid":["term","end", 4]}],
+ ["Type this, and write messages of your own. Take made-up ones, no real ones.","The typed line",{"mid":["term","end", 5]}]]},
+
+{"part":9,"title":"A new message","view":"work","start":{"like":"29.4","lit":[]},"steps":[
+ ["","",{"mid":["office","new","ask","report"]}],
+ ["They reach the office at 14:50, so 15:00. The program finds only 14:40 in the message and books nothing.","The hour",{"mid":["office","new","run", 8]}],
+ ["A message that goes wrong becomes a new test. We type it together with its right hour.","The typed line",{"mid":["term","new", 1]}],
+ ["Claude Code makes it test 21 and starts the loop again.","\"The message is now test 21\"",{"mid":["term","new", 2]}],
+ ["The eighth sketch passes the twenty old tests and fails the new one.","Sketch 8",{"more":true,"lit":["step2","step3"],"back":2}],
+ ["One round later the ninth sketch passes all 21 tests.","Sketch 9",{"rows":9,"lit":["step4"],"back":1,"mid":["office","new","run", 9]}],
+ ["Another message like it can still go wrong. With each new test the program understands a little more.","The message",{}]]},
+
+{"part":9,"title":"The four prompts for a program of your own","view":"prompts","start":{"world":"office"},"steps":[
+ ["Here are the four prompts once more. For a program of your own only the first one changes.","Prompt ①",{}],
+ ["Here you say what your program does.","\"An accountant's office needs a program\"",{},"right"],
+ ["And here you say what a test is: a question with one right answer.","\"Each one is a message\"",{},"right"],
+ ["The other three prompts stay, with the names of your files.","Prompts ② to ④",{}]]}
 ]}
 </script>
 
@@ -408,7 +547,7 @@ function run(n,floor,direction,pressed){
 
 // the state of a click: the start of its scene plus all changes up to it. Every picture is drawn from the state alone
 const EMPTY={floor:null,direction:null,pressed:[],screen:'',program:null,works:false,trace:false,tag:null,call:null,out:false,code:null,file:null,test:0,note:false,
-  asked:0,box:null,back:0,tests:false,model:null,sketch:0,script:false,report:null,centre:null,frame:false,arrows:[],building:false,show:0,lit:[]};
+  world:'elevator',mid:null,rows:0,more:false,asked:0,box:null,back:0,description:false,tests:false,model:null,sketch:0,script:false,report:null,centre:null,frame:false,arrows:[],building:false,show:0,lit:[]};
 const question=n=>{const m=D.files['tests.py'][n-1].match(/\((\d), "(\w+)", \[(.*)\]\)/);return{floor:+m[1],direction:m[2],pressed:m[3]?m[3].split(', ').map(Number):[]}};
 function add(s,c,beside=''){
   s={...s,beside,on:[],open:false,once:false,...(c.test?question(c.test):{}),...c,arrows:[...new Set([...s.arrows,...(c.on||[])])]};
@@ -493,47 +632,97 @@ function site(s){
   return`<div class="site" data-t="site" data-panel data-frame><p class="bar" data-t="window"><i></i><i></i><i></i><b>${D.site.name}</b></p>${row('floor',NINE.map(n=>b('floor',n,n===s.floor)).join(''))}${row('direction',['up','down'].map(d=>b('direction',d,d===s.direction,'word')).join(''))}${row('pressed',NINE.map(n=>b('pressed',n,s.pressed.includes(n))).join(''))}<div class="low">${screen(s)}${house(s)}</div></div>`;
 }
 
-// the diagram: the small LLM on the left, the sketch at the top, test.sh on the right, the report at the bottom, whoever asks in the centre, tests.py outside
+// the diagram: the model on the left, the sketch at the top, the check on the right, the report at the bottom, whoever asks in the centre; outside the description with its arrow to the model and the tests with theirs to the check
+const fails=s=>s.report.all?[]:D.fails[s.world==='office'?'office':'elevator'][s.report.n-1];
 function ring(s){
-  const R=s.model==='claude'?22:16,who=C[s.model]||C.pale,top=196-Math.sqrt(R*R-64)-5,older=Math.max(s.sketch-1,0);
+  const plain=s.world==='plain',name=(k,n='')=>D.names[s.world][k].replace('#',n),signs=(x,y,n)=>plain?'':T(x,y,'①②③④'[n-1],17);
+  const R=s.model==='claude'?22:16,who=C[s.model]||C.ink,cc=plain?C.ink:C.claude,top=196-Math.sqrt(R*R-64)-5,older=Math.max(s.sketch-1,0),two=s.model==='claude'?15:0;
   const way={
-    tm:`M284 15H54Q42 15 42 27V${top}`,ms:`M58 ${top}A${100-5*older} ${top-99} 0 0 1 ${158-5*older} 99`,sx:'M202 102A86 80 0 0 1 288 182',tx:'M305 53V173',
-    xr:'M305 238A56 88 0 0 1 249 326',rm:`M111 326A61 ${105-R} 0 0 1 50 ${R+221}`,sm:`M165 125L${54+R} ${200-R/2}`};
+    dm:`M50 53V${191-R}`,ms:`M58 ${top}A${100-5*older} ${top-99} 0 0 1 ${158-5*older} 99`,sx:'M202 102A86 80 0 0 1 288 182',tx:'M305 53V173',
+    xr:'M305 238A56 88 0 0 1 249 326',rm:`M111 326A61 ${105-R-two} 0 0 1 50 ${R+221+two}`,sm:`M165 125L${54+R} ${200-R/2}`};
   let o=HEADS;
-  if(s.frame)o+=`<rect x="4" y="60" width="352" height="296" rx="8" fill="none" stroke="${C.claude}" stroke-width="2" data-frame/>`;
+  if(s.frame)o+=`<rect x="4" y="62" width="352" height="294" rx="8" fill="none" stroke="${C.claude}" stroke-width="2" data-frame/>`;
   for(const used of[false,true])for(const k of s.arrows)if(s.on.includes(k)===used)o+=P(way[k],used?C.ink:C.pale,2.2,`marker-end="url(#${used?'ink':'pale'})" data-arrow="${used?'used':'pale'}"`);
-  if(s.tests)o+=G('tests',sheet(305,28,34,42,C.claude,2,'py')+T(281,34,'tests.py',14,END)+T(328,34,'①',17));
-  if(s.model)o+=G('model',star(50,196,R,who)+T(50,R+214,s.model==='claude'?'Claude Code':'small LLM',14,`${MID} fill="${who}"`));
+  if(s.description)o+=G('description',sheet(50,28,34,42,cc,2)+P('M40 21H54M40 28H60M40 35H60M40 42H56',cc,1.6)+T(73,34,name('description'),14)+signs(name('description').length*6.8+76,34,1));
+  if(s.tests)o+=G('tests',sheet(305,28,34,42,cc,2,plain?'?':'py')+T(281,34,name('tests'),14,END)+signs(328,34,1));
+  if(s.model)o+=G('model',star(50,196,R,who)+D.models[s.model].map((t,i)=>T(50,R+214+15*i,t,14,`${MID} fill="${who}"`)).join(''));
   if(s.sketch){
     let pile='';for(let k=older;k;k--)pile+=sheet(180-5*k,100-2*k,34,42,who,1.4);
-    o+=G('sketch',pile+sheet(180,100,34,42,who,2,'py')+T(205,91,`elev_${s.sketch}.py`,14)+T(269,92,'②',17));
+    const n=name('sketch',s.sketch);
+    o+=G('sketch',pile+sheet(180,100,34,42,who,2,'py')+T(205,91,n,14)+signs(n.length*6.7+209,92,2));
   }else if(s.centre)o+=`<rect x="163" y="79" width="34" height="42" fill="none" stroke="${C.pale}" stroke-width="1.500" stroke-dasharray="4 4" data-solid/>`;
-  if(s.script)o+=G('script',play(305,196,17,C.claude)+T(305,230,'test.sh',14,MID)+T(328,202,'③',17));
+  if(s.script)o+=G('script',play(305,196,17,cc)+T(305,230,name('script'),14,MID)+signs(328,202,3));
   if(s.report){
-    const{n,pass}=s.report;let q='';
-    for(let i=0;i<7;i++){const c=i<pass?C.ok:n&&i===pass?C.bad:'';q+=`<rect x="${126+15.2*i}" y="326" width="12" height="12" fill="${c||'#fff'}" stroke="${c||C.grey}" stroke-width="1"/>`}
-    o+=G('report',sheet(180,326,124,48,C.ink,2)+T(126,316,'out',11,MONO)+T(152,316,'report'+(n?' '+n:''),13)+q);
+    const all=s.world==='office'?20:7,bad=s.report.n||s.report.all?fails(s):null,w=all>7?11.4:15.2;let q='';
+    for(let i=0;i<all;i++){
+      const at=bad?bad.indexOf(i+1):-2,c=at===-2?C.grey:at<0?C.ok:C.bad;                             // green passed, red the first that fails, a red frame the others that fail
+      q+=`<rect x="${(all>7?123.500:126)+w*(i%10)}" y="${all>7?320+11.4*Math.floor(i/10):326}" width="${all>7?8.6:12}" height="${all>7?8.6:12}" fill="${at===-1||at===0?c:'#fff'}" stroke="${c}" stroke-width="1"/>`;
+    }
+    o+=G('report',sheet(180,326,124,48,C.ink,2)+(plain?'':T(126,315,'out',11,MONO))+T(plain?126:152,315,name('report',s.report.n||''),13)+q);
   }
   if(s.centre==='you')o+=G('centre',circle(180,147,9,C.ink,2)+`<path class="edge" d="M163 181C163 157 197 157 197 181z" fill="#fff" stroke="${C.ink}" stroke-width="2" stroke-linejoin="round"/>`+T(180,197,'you',14,MID));
-  if(s.centre==='loop')o+=G('centre',play(180,157,14,C.claude)+`<path class="edge" d="M163.700 142.800A21.500 21.500 0 1 0 180 135.500" fill="none" stroke="${C.claude}" stroke-width="2"/><path d="M182 128.500L171 135.500L182 142.500z" fill="${C.claude}"/>`+T(180,198,'loop.sh',14,MID)+T(207,154,'④',17));
+  const turn=(c,y)=>`<path class="edge" d="M163.700 ${y-14.2}A21.500 21.500 0 1 0 180 ${y-21.5}" fill="none" stroke="${c}" stroke-width="2"/><path d="M182 ${y-28.5}L171 ${y-21.5}L182 ${y-14.5}z" fill="${c}"/>`;
+  if(s.centre==='loop')o+=G('centre',(plain?`<circle cx="180" cy="190" r="21.500" fill="#fff"/>`+turn(cc,190):play(180,157,14,cc)+turn(cc,157)+T(180,198,name('loop'),14,MID)+signs(207,154,4)));
   return svg(360,360,o,'The diagram');
 }
 
 // the left: whom we ask, the four lines, below them the request or the new lines of a sketch
 const who=()=>`<p class="who" data-t="claude" data-panel>You ask ${svg(44,44,star(22,22,20,C.claude,2.2)).replace('<svg','<svg data-solid')}<span class="cc">Claude Code</span></p>`;
-const line=(n,model)=>ink(n===2&&model==='claude'?D.line2:D.lines[n-1]);
+const line=(n,s)=>ink(n===2&&(s.model==='claude'||s.world==='office')?D.line2:D.lines[n-1]);
 const arrowBack=b=>!b?'':`<svg viewBox="0 0 18 36" aria-hidden="true"><g data-t="back" data-solid>${P('M17 27H8Q4 27 4 23V13Q4 9 8 9H12',b>1?C.ink:C.pale,b>1?2.4:1.6)}<path d="M10 5L17 9L10 13z" fill="${b>1?C.ink:C.pale}"/></g></svg>`;
 function box(b){
   if(!b)return'';
   if(b>0)return file(`elev_${b}.py`,C.small,code(['…',...D.new[b],'…'],'',t=>esc(t).replace('…','<i>…</i>')),'new','new');
-  return`<p class="ask" data-t="request" data-panel data-solid>${ink(D.asks[b[0]][b[1]]).replace(/(local website\.) /,'<span data-t="local">$1</span><br>')}</p>`;
+  return`<p class="ask" data-t="prompt" data-panel data-solid>${ink(D.prompts[b[0]][b[1]]).replace(/(local website\.) /,'<span data-t="local">$1</span><br>')}</p>`;
 }
-const left=s=>`<div class="left">${who()}<ol class="lines" data-panel>${D.lines.map((t,i)=>`<li data-t="step${i+1}"${i<s.asked?'':' class="void"'}>${line(i+1,s.model)}</li>`).join('')}${arrowBack(s.back)}</ol>${box(s.box)}</div>`;
+const left=(s,below)=>`<div class="left">${who()}<ol class="lines" data-panel>${D.lines.map((t,i)=>`<li data-t="step${i+1}"${i<s.asked?'':' class="void"'}>${line(i+1,s)}</li>`).join('')}${arrowBack(s.back)}</ol>${below}</div>`;
+/* office: begin */
+// one row of squares for each sketch of the office
+const rows=(n,more)=>`<div class="rows${more?' add':''}" data-panel>${D.fails.office.slice(0,n).map((b,i)=>{
+  const again=more&&D.fails.more[i+1],bad=again||b,all=again?21:20;                            // a new message is one test more
+  return`<div class="sketch" data-t="row${i+1}"><span>office_${i+1}</span><i>${Array.from({length:all},(x,j)=>`<u class="${!bad.includes(j+1)?'':bad[0]===j+1?'next':'more'}"></u>`).join('')}</i><b>${all-bad.length}</b></div>`;
+}).join('')}</div>`;
+
+// the website of the office. mode: ask (which hour is right?), right (it is shown), run (and what sketch k did), or site with the number k of its parts
+const HOURS=['09:00','10:00','11:00','13:00','14:00','15:00','16:00'],WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const date=t=>new Date(t.replace(' ','T')+':00Z'),when=t=>{const d=date(t);return`${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]}, ${t.slice(11)}`};
+function office([,key,mode,k]){
+  const m=D.messages[key],site=mode==='site',on=(...ks)=>!site||ks.includes(k),did=mode==='run'?m.did[k]:undefined,show=mode==='right'||mode==='run';
+  const first=date(m.right||m.day+' 00:00');first.setUTCHours(0,0,0,0);first.setUTCDate(first.getUTCDate()-(first.getUTCDay()+6)%7);
+  const days=[0,1,2,3,4].map(i=>new Date(+first+864e5*i)),hour=(m.right||'').slice(11);
+  const cell=(d,h)=>{
+    const t=`${d.toISOString().slice(0,10)} ${h}`,right=t===m.right;
+    const c=t===did?right?'booked':'wrong':site&&right&&k===4?'booked':show&&right?'right':m.taken.includes(t)||site&&right&&k>4?'gone':date(t)-date(m.at)<864e5&&on(6,7)?'late':'';
+    return`<span class="${c}"${d.getUTCDay()===1?' data-t="monday"':''}>${h}</span>`;
+  };
+  const book=t=>t?when(t)+(site?'':' booked'):'nothing booked';
+  const answer=site?k===4?`<b>Booked</b>${when(m.right)}`:'':`<b${mode==='run'||k==='report'?'':' class="long"'}>${mode==='run'||k==='report'?'Expected':'Right answer'}</b>${show?book(m.right):'<span class="q">?</span>'}${did===undefined?'':`<br><span${did===m.right?'':' class="bad"'}><b>Happened</b>${book(did)}</span>`}`;
+  return`<div class="office" data-t="office" data-panel data-frame><p class="bar" data-t="window"><i></i><i></i><i></i><b>${D.office.name}</b><span class="clock">${on(2,3,4,5,6,7)?when(m.at):''}</span></p><div class="in${on(2,3,4,5,6,7)?'':' void'}"><p>${D.office.question}</p><p class="msg" data-t="message">${on(3,4,7)?esc(m.text):''}</p><div class="ans" data-t="answer"><p>${answer}</p><span class="book" data-solid>${D.office.book}</span></div><div class="week" data-t="week"><div>${days.map((d,i)=>`<b>${WD[d.getUTCDay()].slice(0,3)} ${d.getUTCDate()}${i&&d.getUTCDate()>1?'':' '+MO[d.getUTCMonth()].slice(0,3)}</b>`).join('')}</div>${HOURS.map(h=>`<div${h===hour?' data-t="hour"':''}>${days.map(d=>cell(d,h)).join('')}</div>`).join('')}</div></div></div>`;
+}
+/* office: end */
+// a terminal window with the first n of its lines. What one types stands behind a sign of the computer (%) or of Claude Code (\u276f) and can be copied. After a | stand the grey words in an empty line; they go with the next line
+const typedLine=t=>typeof t==='string'?/^(~ %|office %|\u276f) ?([^]*)$/.exec(t):null,copyable=(t,k='data-text')=>`<button class="copy" ${k}="${esc(t).replace(/"/g,'&quot;')}">Copy</button>`;
+function terminal([,name,n]){
+  const{title,lines}=D.terminals[name],grey=t=>typedLine(t)?.[2][0]==='|',seen=lines.slice(0,n).filter((t,i)=>i===n-1||!grey(t)),last=seen.findLastIndex(t=>typedLine(t)?.[2]&&!grey(t));
+  return`<div class="term" data-t="terminal" data-panel data-frame><p class="bar"><i></i><i></i><i></i><b>${title}</b></p><div class="in">${seen.map((t,i)=>{
+    const m=typedLine(t);
+    if(Array.isArray(t))return`<div>${t.map(u=>`<div data-w>${esc(u)||' '}</div>`).join('')}</div>`;
+    if(!m)return`<div data-w>${esc(t)}</div>`;
+    return m[2]&&!grey(t)?`<div class="typed" data-w${i===last?' data-t="typed"':''}><span>${m[1]} ${esc(m[2])}</span>${copyable(m[2])}</div>`:`<div class="typed" data-t="empty"><span>${m[1]} <i class="cursor" data-solid></i><em>${esc(m[2].slice(1))}</em></span></div>`;
+  }).join('')}</div></div>`;
+}
+const prompt=n=>`<div class="ask" data-t="prompt${n}" data-panel data-solid><div class="text" data-n="${n}" role="textbox" aria-multiline="true" aria-label="Prompt ${'①②③④'[n-1]}" spellcheck="false">${n in typed?esc(typed[n]):D.prompts.office[n].map(t=>`<span data-w>${esc(t)} </span>`).join('')}</div>${copyable(n+'','data-copy')}</div>`;
+const middle=s=>!s.mid?'':s.mid[0]==='prompt'?prompt(s.mid[1]):s.mid[0]==='term'?terminal(s.mid):s.mid[0]==='report'?file(D.report.name,C.ink,code(D.report.lines),'said'):office(s.mid);
 
 const typed={};                                                                                  // the prompts that somebody has changed
 const views={
   site:s=>`<div class="big">${site(s).replace('0 0 188 300','84 50 104 200')}</div>`,          // no tag and no failure here: the building without the room for them
-  diagram:s=>`<div class="three">${left(s)}<div data-panel>${ring(s)}</div><div data-panel>${s.building?tower(s):''}</div></div>`,
+  ring:s=>`<div class="alone" data-panel>${ring(s)}</div>`,
+  large:s=>`<div class="large">${middle(s)}</div>`,
+  laptop:s=>`<div class="need" data-panel>${D.laptop.map((r,i)=>`<div class="${i>s.show?'void':''}" data-t="need${i}">${r.map((t,j)=>t[0]==='\`'?`<p class="cmd"><code>${esc(t.slice(1,-1))}</code>${copyable(t.slice(1,-1))}</p>`:`<p>${i&&j?esc(t):`<b>${esc(t)}</b>`}</p>`).join('')}</div>`).join('')}</div>`,
+  work:s=>`<div class="work">${left(s,s.rows?rows(s.rows,s.more):s.asked&&s.world==='office'&&(s.description||s.model)?`<div class="small-ring" data-panel>${ring(s)}</div>`:'')}${middle(s)}</div>`,
+  prompts:s=>`<div class="four">${[1,2,3,4].map(n=>`<p class="step" data-t="step${n}">${line(n,s)}</p>${prompt(n)}`).join('')}</div>`,
+  diagram:s=>`<div class="three">${left(s,box(s.box))}<div data-panel>${ring(s)}</div><div data-panel>${s.building?tower(s):''}</div></div>`,
   code(s){
     const word=(s.beside.match(/`(.*)`/)||[])[1],{answer}=work(s),FOLD='<div data-t="fold"><i>▸ …</i></div>';
     let a='',b='';
@@ -546,12 +735,7 @@ const views={
     else if(s.file==='report 1')a=file(s.file,C.ink,code(D.files[s.file],'',t=>t.replace('passed','<span class="ok">$&</span>').replace('FAILED','<span class="bad">$&</span>')));
     else if(s.file)a=file(s.file,C.small,code(D.files[s.file],word).replace('>',`>${FOLD}`));
     return`<div class="wide"><div>${a}${s.note?`<p class="small">${D.note}</p>`:''}</div><div>${b}</div><div>${site(s)}</div></div>`},
-  table:s=>`<div class="table">${D.table.map((r,i)=>r.map((t,j)=>`<div class="${i>s.show?'void':''}">${i&&j?t:`<b>${t}</b>`}</div>`).join('')).join('')}</div>`,
-  office(s){
-    const o=D.office,v=n=>s.show<n?' void':'';
-    const time=t=>{const late=o.late.includes(t),gone=t===o.taken;return`<span data-solid data-t="${late?'late':gone?'taken':'rest'}" class="${late&&s.show>2?'off':gone&&s.show>3?'gone':''}">${t}</span>`};
-    return`<div class="win" data-panel data-frame><p class="bar" data-t="window"><i></i><i></i><i></i><b>${o.name}</b></p><div class="in"><p class="signed${v(6)}" data-t="signed">${o.signed}</p><p class="day${v(2)}"><b>${o.day}</b><span class="${v(3)}">${o.now}</span></p><p class="times${v(2)}">${o.times.map(time).join('')}</p><p class="book${v(3)}" data-solid>${o.book}</p><div class="bill${v(5)}" data-t="invoice" data-solid>${o.invoice.map((t,i)=>i?`<span>${t}</span>`:`<b>${t}</b>`).join('')}</div></div></div>`},
-  prompts:s=>`<div class="prompts">${who()}${[1,2,3,4].map(n=>{const v=n>s.show?' void':'';return`<p class="step${v}" data-t="step${n}">${line(n,'claude')}</p><div class="prompt${v}" data-t="prompt${n}" data-panel data-solid><div class="text" data-n="${n}" role="textbox" aria-multiline="true" aria-label="Prompt ${D.lines[n-1][0]}" spellcheck="false">${esc(typed[n]??D.asks.office[n])}</div><button class="btn copy" data-copy="${n}">Copy</button></div><p class="cap${v}" data-of="${n}">${ink(S.at(-1).steps[n-1][0])}</p>`}).join('')}</div>`
+  table:s=>`<div class="table">${D.table.map((r,i)=>r.map((t,j)=>`<div class="${i>s.show?'void':''}">${i&&j?t:`<b>${t}</b>`}</div>`).join('')).join('')}</div>`
 };
 
 // moving through the scenes. mine: what somebody has pressed on the website; the next click draws the story again
@@ -566,13 +750,14 @@ function now(){
 function things(beside){
   if(!beside)return[];
   const m=beside.match(/^Lines? (\d)(?: (?:and|to) (\d))?$/);
-  return m?NINE.filter(n=>n>=m[1]&&n<=(m[2]||m[1])).map(n=>'line'+n):beside.includes('`')?['word']:D.things[beside].split(' ');
+  return m?NINE.filter(n=>n>=m[1]&&n<=(m[2]||m[1])).map(n=>'line'+n):beside[0]==='"'?['words']:beside.includes('`')?['word']:D.things[beside].split(' ');
 }
 function draw(scroll){
   const s=S[at],n=now();
   stage.insertBefore(cap,tail);                                                                  // on a phone it stands in the picture
   $('#title').textContent=s.title;
   pic.innerHTML=views[s.view](n);
+  if(n.beside?.[0]==='"'){const e=[...pic.querySelectorAll('[data-w]')].find(e=>e.textContent.includes(n.beside.slice(1,-1)))||pic.querySelector('.text');if(e)e.dataset.t='words'}      // words of a prompt or of the terminal
   const lit=[...things(n.beside),...n.lit];
   for(const e of pic.querySelectorAll('[data-t]'))e.classList.toggle('lit',lit.includes(e.dataset.t));
   for(const e of pic.querySelectorAll('.text'))try{e.contentEditable='plaintext-only'}catch{e.contentEditable='true'}
@@ -614,16 +799,13 @@ function place(scroll){
   const s=now(),[text,,,side]=steps()[step],rem=parseFloat(getComputedStyle(document.documentElement).fontSize);
   tail.innerHTML='';cap.hidden=true;
   const own=[...pic.querySelectorAll('[data-t]')].filter(e=>things(s.beside).includes(e.dataset.t)&&shown(e));
-  if(S[at].view==='prompts'){                                                                      // four captions that stay
-    for(const c of pic.querySelectorAll('.cap'))if(shown(c)){const t=rect($(`[data-t=prompt${c.dataset.of}]`)),b=rect(c);spike(b,t,narrow.matches?'below':'right',narrow.matches?b[0]+1.6*rem:(b[1]+b[3])/2,rem)}
-    if(narrow.matches&&scroll)into([rect(own[0]),rect($(`[data-of="${step+1}"]`))]);
-    return;
-  }
   if(!text||mine&&s.once||!own.length)return;
   cap.hidden=false;cap.innerHTML=ink(text);cap.removeAttribute('style');
-  const t=join(own.map(rect));
+  // a cell in the middle of the week: the pointer ends beside its row, and a line runs on under the row to the cell
+  const cell=!narrow.matches&&own[0].dataset.t==='hour'&&[...own[0].children].slice(0,4).find(e=>e.className&&e.className!=='late');
+  let t=join(own.map(rect));if(cell){const y=t[3]+.16*parseFloat(getComputedStyle(cell).fontSize);t=[t[0],y-.12*rem,t[2],y+.12*rem]}
   if(narrow.matches){                                                                              // on a phone: below the panel with its thing
-    const panel=own[0].closest('[data-panel]');panel.after(cap);
+    const panel=own[0].closest('[data-panel]');panel.after(cap);cap.style.order=getComputedStyle(panel).order;
     const b=rect(cap),p=rect(panel);spike(b,p,'below',Math.min(Math.max((t[0]+t[2])/2,b[0]+rem),b[2]-rem),rem);
     if(scroll)into([t,b]);
     return;
@@ -635,8 +817,8 @@ function place(scroll){
     cap.style.cssText=`width:${Math.ceil(q[2]-q[0]+1.75*rem)}px`;
     if(!sizes.some(z=>z[0]===cap.offsetWidth))sizes.push([cap.offsetWidth,cap.offsetHeight]);
   }
-  const o=rect(stage),{hard,soft}=obstacles(own),middle=own[0].querySelector?.('.edge')||own[0],m=own.length>1?t:rect(middle);
-  for(const all of[true,false])for(const d of side?[side]:['right','left','below','above']){
+  const o=rect(stage),{hard,soft}=obstacles(own),middle=own[0].querySelector?.('.edge')||own[0],m=cell||own.length>1?t:rect(middle);
+  for(const all of[true,false])for(const d of cell?['right']:side?[side]:['right','left','below','above']){
     const across=d==='right'||d==='left',i=across?1:0,centre=(m[i]+m[i+2])/2,no=all?[...hard,...soft]:hard,line=no.filter(x=>!x.mine&&!x.edge);
     for(const[w,h]of sizes)for(const gap of all?[1.1,1.5,2,2.6,3.2]:[1.1,1.5,2,2.6,3.2,4,5,6,7,8,9,10])for(let j=0;j<60;j++){
       const n=across?h:w,from=centre-n/2+(j%2?1:-1)*Math.ceil(j/2)*.4*rem,g=gap*rem;
@@ -647,6 +829,7 @@ function place(scroll){
       const l=across?[Math.min(b[2],t[2]),p-3,Math.max(x,t[0]),p+3]:[p-3,Math.min(b[3],t[3]),p+3,Math.max(y,t[1])];
       if(line.some(z=>hit(l,z.r,0)))continue;
       cap.style.cssText=`width:${w}px;left:${x-o[0]}px;top:${y-o[1]}px`;spike(b,t,d,p,rem);
+      if(cell)tail.insertAdjacentHTML('beforeend',`<path d="M${t[2]+.12*rem-o[0]} ${p-o[1]}H${rect(cell)[2]-o[0]}"/>`);
       return;
     }
   }
@@ -675,15 +858,15 @@ if(!document.fullscreenEnabled)$('#full').remove();else $('#full').onclick=()=>{
 // the buttons of the website, and those of the prompts
 pic.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.copy)return copy(b);
+  if(b.dataset.copy||b.dataset.text)return copy(b);
   const[k,v]=b.dataset.press.split(' '),{floor,direction,pressed}=now();
   mine={floor,direction,pressed};
   mine[k]=k==='floor'?+v:k==='direction'?v:pressed.includes(+v)?pressed.filter(n=>n!==+v):[...pressed,+v];
   draw();$(`[data-press="${k} ${v}"]`).focus({preventScroll:true});
 });
 async function copy(b){
-  const e=b.previousElementSibling;let done=true;
-  try{await navigator.clipboard.writeText(e.innerText)}
+  const e=b.previousElementSibling,n=b.dataset.copy;let done=true;
+  try{await navigator.clipboard.writeText(b.dataset.text||(typed[n]??D.prompts.office[n].join(' ')))}
   catch{const q=getSelection();q.selectAllChildren(e);done=document.execCommand('copy');if(done)q.removeAllRanges()}     // no clipboard: the old way; if that fails too, the text stays selected
   if(done){b.textContent='Copied';setTimeout(()=>{b.textContent='Copy'},1500)}
 }
