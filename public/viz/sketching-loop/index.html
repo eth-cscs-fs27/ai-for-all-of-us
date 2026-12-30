@@ -125,9 +125,9 @@ svg text{font-family:Helvetica,Arial,sans-serif}
 .bill>:nth-child(even){grid-column:1}.bill>:nth-child(odd):not(:first-child){text-align:right}
 .bill>:nth-last-child(-n+2){border-top:.125rem solid var(--ink);font-weight:700;padding-top:.15rem}
 .prompts{display:grid;grid-template-columns:14.5rem 45rem 16rem;gap:.7rem 1.25rem;align-items:center;align-content:center}
-.prompts .who{grid-column:1/4}
+.prompts .who{position:absolute;left:0;top:-2.6rem}                          /* on the line of the title: the prompts need the height */
 .step{font-size:1.25rem;line-height:1.35;padding:.2rem .4rem}
-.prompt{border:.14rem solid var(--ink);border-radius:1.1rem;background:#f3f3f3;display:flex;align-items:center;gap:.8rem;padding:.45rem .6rem .45rem 1.1rem;font-size:1.15rem;line-height:1.38}
+.prompt{border:.14rem solid var(--ink);border-radius:1.1rem;background:#f3f3f3;display:flex;align-items:center;gap:.8rem;padding:.45rem .6rem .45rem 1.1rem;font-size:1.1rem;line-height:1.38}
 .text{flex:1;white-space:pre-wrap;outline-offset:.2rem;cursor:text}
 .copy{width:5.4rem;padding:.3rem 0;text-align:center}
 
@@ -155,7 +155,7 @@ svg text{font-family:Helvetica,Arial,sans-serif}
  .table{font-size:.98rem;grid-template-columns:auto 1fr 1fr}.table>*{padding:.6rem .4rem}
  .win{width:100%;font-size:1.06rem}.win .bar{font-size:1.2rem}.win .in{padding:.4rem .8rem .9rem}
  .times{flex-wrap:wrap;justify-content:flex-start;gap:.5rem}.times span{width:4.4rem}.book{margin-bottom:1rem}
- .prompts{grid-template-columns:minmax(0,1fr);gap:.5rem}.prompts .who{grid-column:auto}
+ .prompts{grid-template-columns:minmax(0,1fr);gap:.5rem}.prompts .who{position:static}
  .prompt{flex-wrap:wrap;justify-content:flex-end;padding:.6rem .8rem}.text{flex:1 0 100%}
  .prompts .cap{margin-bottom:.8rem}
 }
@@ -180,16 +180,16 @@ svg text{font-family:Helvetica,Arial,sans-serif}
  "elevator":{
   "1":"Write tests for the program of an elevator, in the file tests.py. The program is a local website. I enter the floor, the direction and the pressed buttons, and the website tells me the next stop. The elevator turns round only when nobody wants to go further.",
   "2":"Let the small LLM write a first sketch of the program, in the file elev_1.py. It should pass the tests.",
-  "3":"Write a bash script, test.sh. It runs the tests on a sketch and writes a report: which tests pass, and which one is the first to fail.",
-  "4":"Write a bash script, loop.sh. It repeats two steps: the small LLM writes the next sketch from its last sketch and the report, then test.sh tests it. It stops when all the tests pass."},
+  "3":"Write a bash script, test.sh. It runs the tests on a sketch and writes a report: which tests pass, and which one is the first to fail. Run it on elev_1.py.",
+  "4":"Write a bash script, loop.sh. It repeats two steps: the small LLM writes the next sketch from its last sketch and the report, then test.sh tests it. Each sketch deals only with the first test that fails. It stops when all the tests pass."},
  "again":{
   "2":"Let the small LLM write the next sketch, elev_2.py. Give it its last sketch and the report.",
   "3":"Run test.sh on elev_2.py."},
  "office":{
-  "1":"Write tests for the program of an accountant's office, in the file tests.py. The program is a local website. Clients see the free times of a day, Monday to Friday, 09:00 to 12:00 and 13:00 to 17:00. They book an hour, at least 24 hours ahead. A time that is taken is no longer offered. An hour costs CHF 180 plus 8.1 % VAT, and at the end of the month each client gets an invoice. Everybody sees only their own appointments and invoices.",
-  "2":"Write a first sketch of the program. It should pass the tests.",
-  "3":"Write a bash script, test.sh. It runs the tests on a sketch and writes a report: which tests pass, and which one is the first to fail.",
-  "4":"Write a bash script, loop.sh. It repeats two steps: Claude Code writes the next sketch from its last sketch and the report, then test.sh tests it. It stops when all the tests pass."}},
+  "1":"Write six tests for the program of an accountant's office, in the file tests.py, from the simplest to the hardest. The program is a local website. The tests use its links and forms, as a client does, and set the date and time themselves. Everybody sees the free times of a day, Monday to Friday, 09:00 to 12:00 and 13:00 to 17:00. Clients book an hour, at least 24 hours ahead. A time that is taken is no longer offered. An hour costs CHF 180 plus 8.1 % VAT, and at the end of the month each client gets an invoice. Clients see only their own appointments and invoices.",
+  "2":"Write a first sketch of the program, in the file office_1.py. It only shows the free times. Do not run the tests yet.",
+  "3":"Write a bash script, test.sh. It runs the tests on a sketch and writes a report: which tests pass, and which one is the first to fail. Run it on office_1.py.",
+  "4":"Write a bash script, loop.sh. It repeats two steps: Claude Code writes the next sketch from its last sketch and the report, then test.sh tests it. Each sketch deals only with the first test that fails. It stops when all the tests pass."}},
 "files":{
  "tests.py":[
   "assert next_stop(0, \"up\", [4]) == 4",
@@ -368,20 +368,20 @@ svg text{font-family:Helvetica,Arial,sans-serif}
  ["Now Claude Code takes the place of the small LLM. The tests, the script and the loop stay.","Claude Code in the ring",{"model":"claude","sketch":0,"report":{"n":0,"pass":0}}],
  ["② It writes its first sketch.","The sketch",{"lit":["step2"],"sketch":1,"on":["tm","ms"]}],
  ["③ All seven tests pass at once.","The report",{"lit":["step3"],"report":{"n":1,"pass":7},"on":["tx","sx","xr"]}],
- ["The loop stops after one round. We need a larger project.","loop.sh",{"lit":["step4"]}]]},
+ ["The loop stops after one round. Now a larger project, in small steps.","loop.sh",{"lit":["step4"]}]]},
 
 {"part":7,"title":"A website for an office","view":"office","start":{},"steps":[
  ["Muster Treuhand, an accountant's office in Zurich, wants a website.","The name of the window",{"show":1}],
- ["Clients see the free times of a day.","The times",{"show":2}],
- ["They book an hour, at least 24 hours ahead.","09:00 and 10:00",{"show":3}],
+ ["Everybody sees the free times of a day.","The times",{"show":2}],
+ ["Clients book an hour, at least 24 hours ahead.","09:00 and 10:00",{"show":3}],
  ["A time that is taken is no longer offered.","14:00",{"show":4}],
- ["At the end of the month they get an invoice.","The invoice",{"show":5}],
- ["Everybody sees only their own appointments and invoices.","\"Signed in: Anna\"",{"show":6}]]},
+ ["At the end of the month each client gets an invoice.","The invoice",{"show":5}],
+ ["Clients see only their own appointments and invoices.","\"Signed in: Anna\"",{"show":6}]]},
 {"part":7,"title":"The four prompts","view":"prompts","start":{},"steps":[
- ["Copy it, paste it into Claude Code and press Enter. Then read the tests.","Prompt ①",{"show":1,"lit":["step1"]}],
- ["Then look at the first sketch.","Prompt ②",{"show":2,"lit":["step2"]}],
+ ["Copy it, paste it into Claude Code and press Enter. Then read what the six tests check.","Prompt ①",{"show":1,"lit":["step1"]}],
+ ["We begin small. The loop adds the rest.","Prompt ②",{"show":2,"lit":["step2"]}],
  ["Then read the report.","Prompt ③",{"show":3,"lit":["step3"]}],
- ["Then start the loop.","Prompt ④",{"show":4,"lit":["step4"]}]]}
+ ["Type `! ./loop.sh` and press Enter. When the loop ends, ask for the website in your browser.","Prompt ④",{"show":4,"lit":["step4"]}]]}
 ]}
 </script>
 
