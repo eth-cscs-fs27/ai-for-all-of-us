@@ -266,6 +266,7 @@ svg text{font-family:Helvetica,Arial,sans-serif}
  "read":{"title":"Claude Code","lines":["office.md and tests.py are written. All 20 tests fail for now, because office.py does not exist yet.","❯ Show me the twenty messages and their right hours."]},
  "second":{"title":"Claude Code","lines":["The second Claude Code is now writing office_1.py. It works in a separate folder that holds only office.md, and it was told to stay in that folder.","The second Claude Code has written the program, and it is in your folder as office_1.py (1,530 lines, Python only). I have not run the tests."]},
  "loop":{"title":"Claude Code","lines":["❯ ! ./loop.sh", ["office_1.py: 13 of 20 tests pass","","First to fail: test_14_second_choice","Now:      Tuesday 10 November 2026, 13:15","Taken:    Friday 13 November 2026, 14:00","Message:  I'd like Friday at 2 if nobody has it yet, otherwise the hour after that.","Expected: books Friday 13 November 2026, 15:00","Happened: books nothing","14:22 The second Claude Code writes office_2.py"], ["office_2.py: 14 of 20 tests pass","…","14:23 The second Claude Code writes office_3.py","Command did not complete within its 120s timeout and was moved to the background"]]},
+ "watch":{"title":"Claude Code","lines":[["./loop.sh","","Status:   running","","office_2.py: 14 of 20 tests pass","…","14:23 The second Claude Code writes office_3.py"],"← to go back · x to stop · enter/space to close · esc to close"]},
  "end":{"title":"Claude Code","lines":["The loop finished: office_8.py passes all 20 tests.","But it still misreads most new messages of the same difficulty, so I would not give it to clients yet.","Do you want to allow a local language model, or keep \"only Python\"?","❯ |Allow a local language model and update office.md and tests.py","❯ Open the finished website in my browser."]},
  "new":{"title":"Claude Code","lines":["❯ The website gets this message wrong: \"My train gets in on Tuesday at twenty to three, and then it's ten minutes on foot to you. The first hour after that, please.\" The right hour is Tuesday at 15:00. Add it to the tests and start the loop again.","The message is now test 21, and the loop is running again from office_8.py."]}},
 "laptop":[
@@ -484,9 +485,10 @@ svg text{font-family:Helvetica,Arial,sans-serif}
  ["In each round the second Claude Code repairs only what the report names.","\"repairs only what the report names\"",{"on":["dm","sm","rm"]}],
  ["Now we start the loop. The ! says that this is a command for the computer.","The typed line",{"mid":["term","loop", 1],"back":1}],
  ["It shows the report, and the second Claude Code writes the next sketch.","The terminal",{"mid":["term","loop", 2]}],
- ["After two minutes this line comes, and nothing moves any more. It is not an error: the loop goes on in the background. Leave the window open.","\"Command did not complete\"",{"mid":["term","loop", 3]}]]},
+ ["After two minutes this line comes, and nothing moves any more. It is not an error: the loop goes on in the background. Leave the window open.","\"Command did not complete\"",{"mid":["term","loop", 3]}],
+ ["Press the arrow down, then Enter, and you can watch the loop. Esc closes this view. Do not press x: it stops the loop.","\"x to stop\"",{"mid":["term","watch", 2]}]]},
 
-{"part":9,"title":"The loop runs","view":"work","start":{"like":"27.5","lit":["step2","step3"],"back":2},"steps":[
+{"part":9,"title":"The loop runs","view":"work","start":{"like":"27.6","lit":["step2","step3"],"back":2},"steps":[
  ["Each row is a sketch, and each square is one of the twenty tests.","Sketch 1",{"rows":1,"mid":["office","14","run", 1]},"below"],
  ["","",{"rows":2,"mid":["office","15","ask","report"]}],
  ["The office is back from lunch at 13:00. The program knows \"after lunch\", but it does not know \"back from lunch\".","The hour",{"mid":["office","15","run", 2]}],
