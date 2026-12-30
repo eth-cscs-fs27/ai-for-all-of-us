@@ -33,6 +33,12 @@ h1{font-weight:900;font-size:2.5rem;line-height:1.1;margin:.2rem 0 .25rem;text-a
 #task{width:fit-content;max-width:100%;margin:.1rem auto .45rem;border:.125rem solid var(--ink);background:#fff;padding:.25rem 1rem .3rem;font-size:1.17rem;line-height:1.32;text-align:center}
 #task b{font-weight:800}
 #say{margin:0 auto .7rem;max-width:50em;text-align:center;font-size:1.36rem;line-height:1.3;text-wrap:balance}
+/* a graph that grows: no sentence above it, but a caption beside the new node, with a pointer to it. The look and the rules are those of block 4 */
+.caps{display:flex;flex-direction:column}
+.caps #stage{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center}.caps .net{margin-bottom:auto}
+#cap{position:absolute;z-index:3;border:.14rem solid var(--ink);background:#fff;padding:.4rem .7rem;font-size:1.25rem;line-height:1.3;text-wrap:balance}
+#tail{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:4}
+#tail path{fill:#fff;stroke:var(--ink);stroke-width:.14rem;stroke-linejoin:round}
 footer{display:flex;align-items:center;gap:.6rem;padding-block:.4rem .7rem}
 #dots{display:flex;gap:.38rem}
 #dots button{width:1rem;height:1rem;border:.125rem solid var(--ink);background:none;padding:0}
@@ -51,7 +57,7 @@ footer{display:flex;align-items:center;gap:.6rem;padding-block:.4rem .7rem}
 .row{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;align-items:center}
 .note{margin:.8rem auto 0;max-width:44em;text-align:center;font-weight:700}
 .quiet{color:var(--grey);font-weight:500}
-.void,.hide{visibility:hidden}
+.void,.hide{visibility:hidden}.hide .pm{visibility:hidden!important}
 .fresh{animation:come .5s}
 @keyframes come{from{opacity:0}}
 /* inside a claude.ai page a comment button lies in the lower right corner */
@@ -242,6 +248,10 @@ ol.end li>b{font-weight:900}
 @media(max-width:860px){
  h1{font-size:1.58rem;margin-top:.5rem}#say{font-size:1.08rem;line-height:1.4}#task{font-size:1.02rem;padding:.4rem .6rem .45rem;margin-bottom:.7rem}#task br{display:none}
  #tabs,#dots{display:none}#list{display:block}.knob:not(.locked) .pm{visibility:visible}
+ /* a caption lies over the nodes that come later; where there are none, it stands in the graph, below its node. While its place is looked for, the knobs do not move along */
+ .caps #stage{display:block}#cap{z-index:1;font-size:1.12rem}#tail{z-index:1}#cap.in{position:relative;flex:none;width:100%}.bundle #cap.in{margin:.75rem 0 .3rem}.still .graph>.col:first-of-type{position:static}
+ /* Back and Next stay in sight, the choice of the control stands below them at the end of the page */
+ footer{position:sticky;bottom:-2.9rem;z-index:3;background:var(--paper);border-top:.06rem solid var(--line)}
  footer{flex-wrap:wrap}#pips{gap:.12rem}#pips i{width:.38rem}#mode{order:9;width:100%;justify-content:center;margin:0}
  .pair,.runs,.runs.three{grid-template-columns:minmax(0,1fr);justify-items:center}.panel,.result{width:min(100%,24rem)}
  .key.phone{display:flex;justify-content:center}.key.phone.hide{visibility:hidden}
@@ -285,7 +295,7 @@ ol.end li>b{font-weight:900}
  .net .eq{font-size:.94em}
  ol.end li{grid-template-columns:4.6em 1fr}
 }
-@media(prefers-reduced-motion:reduce){.fresh{animation:none}}
+@media(prefers-reduced-motion:reduce){.fresh,.early.fresh .eq,.early.fresh .v{animation:none}}
 </style>
 </head>
 <body>
@@ -326,9 +336,9 @@ const M={
   net(k,f){let s=0;for(let m=0;m<3;m++)s+=k[4*m+3]*M.mid(k,f,m);return s},
   netRent:(k,f)=>M.half(M.net(k,f)/16384),
 
-  // several losses together: added up without their signs. With them, 200 too much and 200 too little would give 0
-  off:(rows,paid,k)=>rows.reduce((s,x,i)=>s+Math.abs(M.dot(x,k)-paid[i]),0),
-  score:(rows,paid,k)=>M.off(rows,paid,k)/rows.length,                                               // the bakery: their average
+  // several losses together: the score, their average without the signs. With the signs, 200 too much and 200 too little would give 0
+  score:(rows,paid,k)=>rows.reduce((s,x,i)=>s+Math.abs(M.dot(x,k)-paid[i]),0)/rows.length,
+  francs:v=>v<10?+v.toFixed(1):M.half(v),                                                            // the score of the flats as it stands on the page: 0 only when all predictions are right
 
   // the rule: every knob in turn a bit to the left, a bit to the right, then left where the loss is closest to 0; `loss` says how far it is. One event per line of the card.
   // With `least` the turns get half as large when no knob helps any more
@@ -356,7 +366,7 @@ const M={
 M.paid=M.week.map(x=>M.dot(x,M.price));
 M.rents=M.flats.map(M.rent);
 M.netSquares=k=>M.flats.reduce((s,f,i)=>s+(M.net(k,f)-16384*M.rents[i])**2,0);
-M.netTotal=k=>M.flats.reduce((s,f,i)=>s+Math.abs(M.netRent(k,f)-M.rents[i]),0);
+M.netScore=k=>M.flats.reduce((s,f,i)=>s+Math.abs(M.netRent(k,f)-M.rents[i]),0)/M.flats.length;
 M.ends=n=>[Array(n).fill(0),Array(n).fill(1000)];                                                     // a knob of the bakery goes from 0 to 10 francs
 M.facts=()=>{
   const r=(x,n)=>+x.toFixed(n);
@@ -364,9 +374,9 @@ M.facts=()=>{
   const cat=t=>{const g=M.cat(t);return[t,g.y1,g.y2,g.hat,g.loss]},life=t=>{const g=M.life(t);return[t,...g.p,g.hat,g.loss]};
   const pair=[0,1].map(i=>M.week[i].slice(0,2)),guess=[200,500],c=M.start.slice(),n=M.first.slice();
   const fits=[];for(let p=0;p<=1000;p+=50)for(let q=0;q<=1000;q+=50)if(M.dot(pair[0],[p,q])===M.paid[0])fits.push([p,q]);
-  const all=k=>M.score(M.week,M.paid,k),flats=k=>M.off(M.flats,M.rents,k),week=run(c,all,all,50,...M.ends(5));
-  const ends=[],sets=M.three.map(s=>{const k=s.slice(),h=run(k,flats,flats,50,M.low,M.high,1);ends.push(k);return h}),f=M.flats[1],start=[0,1,2].map(m=>M.half(10*M.mid(n,f,m)/1280)),at=M.netRent(n,f);
-  const net=run(n,M.netSquares,M.netTotal,256,Array(12).fill(-5120),Array(12).fill(5120),1,true);
+  const all=k=>M.score(M.week,M.paid,k),flats=k=>M.score(M.flats,M.rents,k),week=run(c,all,all,50,...M.ends(5));
+  const ends=[],sets=M.three.map(s=>{const k=s.slice(),h=run(k,flats,k=>M.francs(flats(k)),50,M.low,M.high,1);ends.push(k);return h}),f=M.flats[1],start=[0,1,2].map(m=>M.half(10*M.mid(n,f,m)/1280)),at=M.netRent(n,f);
+  const net=run(n,M.netSquares,k=>M.francs(M.netScore(k)),256,Array(12).fill(-5120),Array(12).fill(5120),1,true);
   return{
     root:[7,6.8,6.9,6.86,6.856].map(g=>[g,r(g*g,4),r(g*g-47,4)]),
     'graph: root':[700,680,690,686].map(t=>[t,M.root(t).hat,M.root(t).loss]),
@@ -377,11 +387,11 @@ M.facts=()=>{
     'the week from 8.00 5.50 2.00 9.00 1.00: the losses':M.week.map((x,i)=>M.dot(x,M.start)-M.paid[i]),
     'the week from 8.00 5.50 2.00 9.00 1.00: the score after each round':week.slice(0,-1),'the week: rounds':week.length-2,
     rents:M.rents,'graph: flat 2, one set of knobs':[...M.buy(f,M.three[0],M.rents[1]).p,M.buy(f,M.three[0],M.rents[1]).hat,M.buy(f,M.three[0],M.rents[1]).loss],
-    'one set: the sum without signs after each round, three starts':sets,
+    'one set: the score after each round, three starts':sets,
     'one set: the losses at the end':M.flats.map((x,i)=>M.dot(x,ends[0])-M.rents[i]),
     'network, flat 2 at the start: yA, yB, yC in tenths, predicted, loss':[start,at,at-M.rents[1]],
     'network, flat 2 at the start: set D, in francs':[3,7,11].map(j=>M.first[j]/12.8),
-    'network: the sum without signs after each round':net,'network: rounds':net.length-1,
+    'network: the score after each round':net,'network: rounds':net.length-1,
     'network: the knobs at the end':n.map(x=>r(x/1280,4)),
     '70 billion knobs, one a second: years for one round':Math.round(70e9/(365.25*86400))
   };
@@ -392,10 +402,10 @@ M.facts=()=>{
 {
 const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)];
 const el=html=>{const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild};
-const chf=v=>(v/100).toFixed(2).replace('-','−'),one=v=>(v/10).toFixed(1).replace('-','−'),fr=v=>Math.round(v).toLocaleString('en-GB').replace('-','−'),{sum}=M;
+const chf=v=>(v/100).toFixed(2).replace('-','−'),one=v=>(v/10).toFixed(1).replace('-','−'),fr=v=>Math.round(v).toLocaleString('en-GB').replace('-','−'),avg=v=>v&&v<10?v.toFixed(1):fr(v),{sum}=M;
 const plus=(list,fmt)=>list.map((v,i)=>i?(v<0?' − ':' + ')+fmt(Math.abs(v)):fmt(v)).join('');                // 1,050 + 600 − 300
 const tenth=v=>{const t=(v/1280).toFixed(1);return t==='-0.0'?'0.0':t.replace('-','−')};             // a number of the network
-let live=[],wires=[],onStep=[],saying='',at=0,step=0,mode='knob',stop=()=>{};
+let live=[],wires=[],turns=[],onStep=[],saying='',at=0,step=0,mode='knob',stop=()=>{};
 const refresh=()=>live.forEach(f=>f());
 const stage=$('#stage'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(self!==top)document.documentElement.classList.add('framed');
@@ -415,7 +425,7 @@ const hold=(btn,f)=>{let t;const end=()=>{clearTimeout(t);clearInterval(t)};
   for(const x of['pointerup','pointerleave','pointercancel'])btn.addEventListener(x,end);
   btn.addEventListener('click',e=>{if(!e.detail)f()})};
 function control(o){                                                                                   // o: label, min, max, step, fmt, get, set; locked: only the computer turns it
-  const{min,max}=o,angle=v=>-135+270*(v-min)/(max-min),kind=o.locked?'knob':mode;
+  const{min,max}=o,angle=v=>-135+270*(v-min)/(max-min),kind=o.locked?'knob':mode;if(!o.locked)turns.push(o);
   const set=v=>{v=Math.min(max,Math.max(min,min+Math.round((v-min)/o.step)*o.step));if(!o.locked&&v!==o.get()){o.set(v);refresh()}};
   const turn=n=>set(o.get()+n*o.step),aria=`aria-label="${o.label}" aria-valuemin="${min}" aria-valuemax="${max}"${o.locked?' aria-disabled="true"':''}`;
   const under=`<div class="under"><button class="pm" tabindex="-1" aria-label="${o.label}: less">−</button><output></output><button class="pm" tabindex="-1" aria-label="${o.label}: more">+</button></div>`;
@@ -590,7 +600,7 @@ function life(){
     [{id:'h',kind:'hat',from:LIFE.map((_,i)=>'y'+i),at:7,name:'all six stages, in years',sym:HAT,f:[1,2,3].map(P).join(' + ')+'<br>&nbsp;&nbsp;+ '+[4,5,6].map(P).join(' + '),m:()=>{const p=g().p.map(one);return p.slice(0,3).join(' + ')+'<br>&nbsp;&nbsp;+ '+p.slice(3).join(' + ')},v:()=>one(g().hat)},{id:'y',kind:'given',under:'t',at:8,name:'his age, in years',sym:Y,f:T(),v:()=>one(g().y)}],
     [lost('l',['h','y'],9,g,one,60)]],'life'),strips())}
 const years=by=>`${st.life} ÷ ${by} = ${short(M.half(10*st.life/by))} years`;
-const lifeSays=()=>{const v=M.life(st.life).loss;return v?`The six stages are ${one(Math.abs(v))} years ${v>0?'longer':'shorter'} than his life. Turn the knob until the loss is 0.`:`The loss is 0: Diophantus is ${st.life} years old.`};
+const lifeSays=()=>{const v=M.life(st.life).loss;return v?`The six stages are ${one(Math.abs(v))} years too ${v>0?'long':'short'}. Turn the knob until the loss is 0.`:`The loss is 0: Diophantus is ${st.life} years old.`};
 
 // a purchase in the bakery, from the prices to the loss. Two purchases stand in two lanes, and no name comes twice: y1 and y2 belong to Monday, y3 and y4 to Tuesday, y hat, y and the loss carry the day
 const buys=(d,k,s,two)=>{                                                                             // s: the steps of the two totals, y hat, y, loss
@@ -652,7 +662,7 @@ function alone(o){                                                              
   onStep.push(s=>{if(s>=o.at){if(!on){on=true;play(0)}}else if(on){on=false;reset()}});
   return{h:()=>h,lit:()=>lit};
 }
-const result=(run,total,o)=>{const p=when(el('<div class="result"><h2>sum without signs, in francs</h2></div>'),o.at);p.append(show('<p class="now"></p>',e=>{const v=total();put(e,fr(v));e.classList.toggle('none',!v)}),bars(run.h,{h:o.h,top:o.top,slots:o.slots,mark:o.mark,fmt:fr}),el(`<div class="names">${o.names.map((t,i)=>`<span style="--slots:${o.slots[i]}">${t}</span>`).join('')}</div>`));return p};
+const result=(run,total,o)=>{const p=when(el('<div class="result"><h2>score, in francs</h2></div>'),o.at);p.append(show('<p class="now"></p>',e=>{const v=total();put(e,avg(v));e.classList.toggle('none',!v)}),bars(run.h,{h:o.h,top:o.top,slots:o.slots,mark:o.mark,fmt:avg}),el(`<div class="names">${o.names.map((t,i)=>`<span style="--slots:${o.slots[i]}">${t}</span>`).join('')}</div>`));return p};
 
 // the flats: one set of knobs, then the network
 const TH=['ground','1st','2nd','3rd','4th','5th'];
@@ -667,14 +677,14 @@ function oneFlat(){                                                             
     [{id:'h',kind:'hat',from:['y0','y1','y2'],at:6,name:'predicted rent',sym:HAT,f:[1,2,3].map(P).join(' + '),m:()=>plus(g().p,fr),v:()=>fr(g().hat)},{id:'y',kind:'given',at:7,name:'rent',sym:Y,v:()=>fr(M.rents[1])}],
     [lost('l',['h','y'],8,g,fr,1000)]],'rent',1))}
 function oneSet(){
-  const k=[],total=()=>M.off(M.flats,M.rents,k),run=alone({at:0,k,loss:total,total,starts:M.three,ms:[110,60,60],bit:50,lo:M.low,hi:M.high});
+  const k=[],total=()=>M.score(M.flats,M.rents,k),run=alone({at:0,k,loss:total,total,starts:M.three,ms:[110,60,60],bit:50,lo:M.low,hi:M.high});
   const t=flatTable({heads:['rooms','floor','lift'].map((x,i)=>x+' '+T(i+1)),k,show:'knobs paid pred loss',pred:x=>M.dot(x,k),knobLab:'francs',lit:run.lit,l:'4.200rem',c:'6.400rem',b:'9rem',ctl:j=>rentKnob(j,k)});
-  beside('runs',t,result(run,total,{h:'15rem',top:2400,slots:[17,15,11],names:['first attempt','second','third'],mark:()=>step>0&&[400,'400']}))}
+  beside('runs',t,result(run,total,{h:'15rem',top:400,slots:[17,15,11],names:['first attempt','second','third'],mark:()=>step>0&&[400/6,'67']}))}
 const house=(name,by)=>`<div class="house"><p>${name}</p><svg viewBox="0 0 200 40" aria-hidden="true"><path d="M2 40L100 3 198 40z" fill="#1B2027"/></svg>${[4,3,2,1,0].map(f=>`<div class="floor"><span>${TH[f]}</span><b>${fr(1500+by*f)}</b></div>`).join('')}</div>`;
 const torn=()=>stage.append(el(`<div class="houses" role="img" aria-label="Rents of a flat with 3 rooms: without a lift 50 francs less for every floor, with a lift 50 francs more">${house('without a lift',-50)}<div class="torn"><svg viewBox="-84 -62 168 118"><path d="${arc(-135,135,42)}" fill="none" stroke="#C9D1D8" stroke-width="9" stroke-linecap="round"/><path d="${arc(-62,0,42)}${arc(0,62,42)}" fill="none" stroke="#EC4B7C" stroke-width="9"/><circle r="31" fill="#1B2027"/><g stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M0-13V-27" transform="rotate(-62)"/><path d="M0-13V-27" transform="rotate(62)"/></g><g font-size="17" font-weight="900" fill="#B42A5E"><text x="-48" y="-28" text-anchor="end">−50</text><text x="48" y="-28">+50</text></g></svg>one knob<br>for the floor</div>${house('with a lift',50)}</div>`));
 const SET=['A','B','C'];
 function sets(k,o={}){                                                                                 // sets A, B and C with three knobs each, a special operation after each, set D with a knob for each of the three results, in francs; `flat`: one flat with its numbers, step by step
-  const three=[0,1,2],at=(m,n)=>o.flat?m?m+2:n:0,late=o.flat?5:0,c=(j,label,fmt)=>control({label,min:-5120,max:5120,step:128,small:true,locked:true,fmt,get:()=>k[j],lit:()=>o.lit?.()===j}),sym=i=>o.flat?` <span>${T(i)}</span>`:'';
+  const three=[0,1,2],at=(m,n)=>o.flat?m?m+2:n:0,late=o.flat?5:0,c=(j,label,fmt)=>control({label,min:-5120,max:5120,step:128,small:true,locked:true,fmt,get:()=>k[j],lit:()=>[j,'all'].includes(o.lit?.())}),sym=i=>o.flat?` <span>${T(i)}</span>`:'';
   return{keep:[
     three.map(m=>({id:'s'+m,kind:'theta set',at:at(m,0),make(e){e.append(el(`<p class="name">set ${SET[m]}</p>`));const r=el('<div class="three"></div>');['rooms','floor','lift'].forEach((t,i)=>{const q=el(`<div>${t}${sym(SET[m]+(i+1))}</div>`);q.append(c(4*m+i,`set ${SET[m]}, ${t}`,tenth));r.append(q)});e.append(r)}})),
     three.map(m=>({id:'o'+m,kind:'op',from:['s'+m],at:at(m,1),make(e){e.textContent='special operation'}})),
@@ -683,12 +693,12 @@ function sets(k,o={}){                                                          
 }
 function severalSets(){
   const k=M.first,f=M.flats[1],hat=M.netRent(k,f),g=()=>({hat,y:M.rents[1],loss:hat-M.rents[1]}),part=[0,1,2].map(m=>{const a=k[4*m+3]/12.8;return(m?a<0?' − ':' + ':'')+fr(Math.abs(a))+' × '+tenth(M.mid(k,f,m))}),two=(a,b,c)=>`${a}${b}<br>&nbsp;${c}`;
-  stage.append(el('<p class="key phone" data-at="1">special operation</p>'),graph([sets(k,{flat:f}),[{id:'h',kind:'hat',from:['k0','k1','k2'],at:6,name:'predicted rent',sym:HAT,f:two(`${T('D1')} × ${P('A')}`,` + ${T('D2')} × ${P('B')}`,` + ${T('D3')} × ${P('C')}`),m:()=>two(...part),v:()=>fr(hat)},{id:'y',kind:'given',at:7,name:'rent',sym:Y,v:()=>fr(g().y)}],[lost('l',['h','y'],8,g,fr,1000)]],'net',1.03))}
+  stage.append(el('<p class="key phone" data-at="1">special operation</p>'),graph([sets(k,{flat:f,lit:()=>step===9&&'all'}),[{id:'h',kind:'hat',from:['k0','k1','k2'],at:6,name:'predicted rent',sym:HAT,f:two(`${T('D1')} × ${P('A')}`,` + ${T('D2')} × ${P('B')}`,` + ${T('D3')} × ${P('C')}`),m:()=>two(...part),v:()=>fr(hat)},{id:'y',kind:'given',at:7,name:'rent',sym:Y,v:()=>fr(g().y)}],[lost('l',['h','y'],8,g,fr,1000)]],'net',1.03))}
 function training(){
-  const k=[],total=()=>M.netTotal(k),run=alone({at:0,k,loss:M.netSquares,total,starts:[M.first],ms:[16],bit:256,lo:Array(12).fill(-5120),hi:Array(12).fill(5120),until:true});
+  const k=[],total=()=>M.netScore(k),run=alone({at:0,k,loss:M.netSquares,total,starts:[M.first],ms:[16],bit:256,lo:Array(12).fill(-5120),hi:Array(12).fill(5120),until:true});
   const left=el('<div></div>');left.append(graph([sets(k,{lit:run.lit})],'net many'),el('<p class="key">special operation</p>'));
   beside('runs three',left,flatTable({k,show:'paid pred loss',pred:x=>M.netRent(k,x),lab:([r,f,l])=>`${r} rooms, ${TH[f]}${l?', lift':''}`,l:'10.400rem',p:'4.900rem',q:'4.600rem',b:'7rem'}),
-    result(run,total,{h:'15rem',top:4774,slots:[46],names:['a bar for every round'],mark:()=>[400,'one set of knobs: 400']}))}
+    result(run,total,{h:'15rem',top:4774/6,slots:[46],names:['a bar for every round'],mark:()=>[400/6,'one set of knobs: 67']}))}
 
 // scenes without a calculation
 const wedge=n=>{let o='',x=0;for(let i=0;i<Math.floor(n/10);i++){o+=`<path d="M${x+7} 0l-7 6 7 6"/>`;x+=8}for(let i=0;i<n%10;i++){o+=`<path d="M${x} 0h7l-3.500 5zM${x+3.500} 5v8"/>`;x+=8}return[o,x+7]};
@@ -715,15 +725,15 @@ const TASK={
   net:FLAT2,
   twelve:'<b>Which twelve numbers fit the rents of all six flats?</b>'
 };
-// a scene: its part, its title, its sentence or its steps with a sentence each, what it shows, its task
+// a scene: its part, its title, its sentence or its steps with a sentence each, what it shows, its task; the last entry: the sentences are captions beside the new nodes, or beside what is named there for a step
 const S=[
  [0,'A clay tablet','About 1800 BC, Babylonian scribes wrote square roots on clay tablets. How did they find them?',tablet],
  [0,'The square root of 47','The side times itself gives the area. The side is called the square root of 47. What is your guess?',area,TASK.root],
  [0,'First guess: 7',[
-   `We call the guess ${T()}, the Greek letter theta. Here it is the side of the square. We start with 7 m.`,
-   `From the guess follows a prediction, ${HAT}: say y hat. A square with this side has an area of 7 × 7 = 49 m².`,
+   `We call the guess ${T()}, the Greek letter theta. We start with a side of 7 m.`,
+   `From the guess follows a prediction, ${HAT}: say y hat. This square has an area of 7 × 7 = 49 m².`,
    `${Y} is the number that is given: the area of 47 m².`,
-   `The loss is the difference ${HAT} − ${Y}: 49 − 47 = 2. The predicted area is 2 m² too large.`],()=>root({is:700,steps:true}),TASK.root],
+   `The loss is the difference ${HAT} − ${Y}: 49 − 47 = 2. The predicted area is 2 m² too large.`],()=>root({is:700,steps:true}),TASK.root,{}],
  [0,'Second guess: 6.8','Now the predicted area is too small, and the loss has a minus sign: 46.24 − 47 = −0.76. If the guess is right, the loss is 0.',()=>root({is:680}),TASK.root],
  [0,'Your turn','Turn the knob until the loss is as close to 0 as possible. With a minus sign the area is too small, without one it is too large.',()=>{st.root=680;root();if(mode==='knob')stage.append(el('<p class="note quiet">Drag the knob round, scroll over it, or press − and +.</p>'))},TASK.root],
  [0,'Guess, check, correct','No formula for the answer: a guess, a check, a better guess. About 3,500 years ago, Egyptian scribes solved puzzles in this way.',method,TASK.root],
@@ -733,9 +743,9 @@ const S=[
    ()=>`${P(2)} is your weight, 66 kg more than the cat: ${one(st.cat)} + 66 = ${one(M.cat(st.cat).y2)} kg.`,
    ()=>`The prediction ${HAT} is both weights together. The scales would show ${one(M.cat(st.cat).hat)} kg.`,
    `${Y} is the number that is given: the scales show 74 kg.`,
-   catSays],cat,TASK.cat],
+   catSays],cat,TASK.cat,{}],
  [1,'How old is Diophantus?',[
-   ()=>`${T()} is our guess: the age of Diophantus today, in years. Here it is ${st.life}.`,
+   ()=>`${T()} is our guess: his age today, ${st.life} years.`,
    ()=>`One sixth of his life is his age divided by 6: ${years(6)}.`,
    ()=>`One twelfth of his life is his age divided by 12: ${years(12)}.`,
    ()=>`One seventh of his life is his age divided by 7: ${years(7)}.`,
@@ -744,7 +754,7 @@ const S=[
    'These 4 years are given too. They do not depend on the guess either.',
    `The prediction ${HAT} is the sum of the six stages.`,
    `The six stages are his whole life until today, so their sum must be his age: here ${Y} is ${T()} itself.`,
-   lifeSays],life,TASK.life],
+   lifeSays],life,TASK.life,{}],
  [2,'One purchase','On Monday you buy three coffees and one croissant in a bakery.',()=>stage.append(bakery(2,[0],st.two,'',{c:'13rem',p:'0',q:'0',b:'3rem'}))],
  [2,'What you paid','The three coffees cost the same. Your banking app shows only the total.',()=>stage.append(bakery(2,[0],st.two,'paid',{c:'13rem',p:'0',q:'7rem',b:'3rem'}),el('<div class="bank"><span>Monday<br><b>Bakery</b></span><b>CHF 15.00</b></div>')),TASK.monday],
  [2,'From the prices to the loss',[
@@ -754,16 +764,16 @@ const S=[
    `${P(2)} is the total price of the croissants. On Monday you bought only one.`,
    `The prediction ${HAT} is the total of the whole purchase.`,
    `${Y} is the number that is given: the CHF 15.00 that you paid.`,
-   mondaySays],()=>stage.append(monday(st.two,true)),TASK.monday],
+   mondaySays],()=>stage.append(monday(st.two,true)),TASK.monday,{}],
  [2,'Your turn','Turn the knobs until the loss is 0. Has your neighbour found the same prices?',turnMonday,TASK.monday],
  [2,'A second purchase',[
-   `Several pairs of prices fit Monday, so here is a second purchase, on Tuesday. ${Hat('Mon')}, ${Giv('Mon')} and ${Los('Mon')} belong to Monday.`,
+   'Several pairs of prices fit Monday, so here is a second purchase, on Tuesday.',
    `The same two knobs hold for Tuesday. ${P(3)} is the price of its one coffee.`,
    `${P(4)} is the total price of its four croissants.`,
-   `${Hat('Tue')} is the predicted total of Tuesday.`,
+   `${Hat('Tue')} is the predicted total of Tuesday, ${Hat('Mon')} that of Monday.`,
    `${Giv('Tue')} is given: the CHF 10.50 that you paid on Tuesday.`,
    tuesdaySays,
-   scoreSays],()=>stage.append(both()),TASK.both],
+   scoreSays],()=>stage.append(both()),TASK.both,{0:'.lane:last-child .day'}],
  [2,'Your turn','The same two purchases in a table, a row for each day. Turn the knobs until the score is 0.',()=>reveal(open=>bakery(2,[0,1],st.two,'knobs paid pred loss score calc',{board:open,formula:terms,f:'13.800rem',c:'9.500rem',b:'12rem'}),st.two),TASK.table],
  [3,'The computer does this for you','',computer],
  [4,'What does a flat cost?','The ground floor counts as floor 0. A lift counts as 1, no lift as 0.',sixFlats,TASK.flats],
@@ -776,43 +786,116 @@ const S=[
    `${P(3)} is the price of the lift: this flat has one, so it counts once.`,
    `The prediction ${HAT} is the sum: the rent according to these three prices.`,
    `${Y} is the number that is given: the rent of 1,700 francs.`,
-   `The predicted rent is 350 francs too low. The other five flats have the same knobs, and a loss each.`],oneFlat,TASK.flat],
+   `The predicted rent is 350 francs too low. The other five flats have the same knobs, and a loss each.`],oneFlat,TASK.flat,{}],
  [4,'The computer turns the three knobs',[
-   'The same rule. The computer adds up the six losses without their signs. It tries three times, each time from other random numbers.',
-   'The sum never reaches 0. It stops at 400 francs in every attempt.'],oneSet,TASK.rooms],
+   'The same rule. The score is the average of the six losses, without their signs. The computer tries three times, each time from other random numbers.',
+   'The score never reaches 0. It stops at 67 francs in every attempt.'],oneSet,TASK.rooms],
  [4,'One set of knobs is not enough',[
    'Three rooms: without a lift, every floor up costs 50 francs less; with a lift, every floor up costs 50 francs more. One knob for the floor cannot do both.',
    'So one set of knobs, one each for the rooms, the floor and the lift, does not work here. We need several sets of knobs, combined through special operations that we do not discuss here.'],torn],
  [4,'Several sets of knobs',[
    'Set A has a knob for the rooms, one for the floor and one for the lift.',
    'A special operation combines the three knobs with the flat. We do not discuss it here.',
-   `It gives one number, ${P('A')}.`,
+   `The special operation gives one number, ${P('A')}.`,
    `Set B has three knobs of its own, for the same flat. It gives ${P('B')}.`,
    `Set C gives ${P('C')}.`,
    'Set D has a knob for each of these three numbers.',
-   `The prediction ${HAT}: each of the three numbers times its knob in set D, added up.`,
+   `The prediction ${HAT} adds up the three numbers, each times its knob in set D.`,
    `${Y} is the number that is given: the rent of 1,700 francs.`,
    `The loss is ${HAT} − ${Y}, as before: the predicted rent is 376 francs too low.`,
-   'Instead of 3 parameters there are now 12: four sets of three. In rows and columns they form what is called a matrix.'],severalSets,TASK.net],
+   'Instead of 3 parameters there are now 12: four sets of three. In rows and columns they form what is called a matrix.'],severalSets,TASK.net,{9:'.set,.one'}],
  [4,'The computer turns the twelve knobs',[
    'The same rule: every knob a bit left, a bit right, and it stays where the losses are closest to 0.',
-   'The sum reaches 0: all six predictions are right. Several sets of knobs, combined like this, are called a <b>neural network</b>. Turning its knobs until the losses are close to 0 is called <b>training</b>.'],training,TASK.twelve],
+   'The score reaches 0: all six predictions are right. Several sets of knobs, combined like this, are called a <b>neural network</b>. Turning its knobs until the losses are close to 0 is called <b>training</b>.'],training,TASK.twelve],
  [4,'Large neural networks',[
    'A large neural network is a collection of knobs that define a set of equations. The equations take some inputs and output a value.',
    'Training is done by a computer, and it usually takes a long time. Apertus is a Swiss language model, trained on Alps, the supercomputer of CSCS.'],large],
  [5,'Summary','',end]
 ];
-const steps=()=>[].concat(S[at][2]),say=$('#say'),text=t=>typeof t==='function'?t():t;
+// a line does not end inside a formula, or between a number and its unit
+const glue=h=>(h||'').replace(/ ([×÷−+]) /g,'\u00a0$1\u00a0').replace(/(=|CHF|by) (?=[\d<−])/g,'$1\u00a0').replace(/(\d) (?=(?:kg|m²|m|years|francs)(?!\w))/g,'$1\u00a0').replace('y hat','y\u00a0hat');
+const steps=()=>[].concat(S[at][2]),say=$('#say'),text=t=>glue(typeof t==='function'?t():t);
+
+// the caption of a step: beside its thing, with a pointer to it, at the first place inside the stage where it covers nothing that can be seen
+const cap=el('<p id="cap" aria-live="polite"></p>'),tail=document.createElementNS('http://www.w3.org/2000/svg','svg'),narrow=matchMedia('(max-width:860px)');
+tail.id='tail';tail.setAttribute('aria-hidden','true');
+const box4=r=>[r.left,r.top,r.right,r.bottom],rect=e=>box4(e.getBoundingClientRect()),join=a=>a.reduce((p,q)=>[Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[2],q[2]),Math.max(p[3],q[3])]);
+const hit=(a,b,m)=>a[0]<b[2]+m&&a[2]>b[0]-m&&a[1]<b[3]+m&&a[3]>b[1]-m,inked=e=>{const r=document.createRange();r.selectNodeContents(e);return join([...r.getClientRects()].map(box4))};
+// a sentence with numbers changes while a knob is turned: its longest forms and its shortest, over the whole range of the knobs, so that the box has room for all of them
+function forms(){
+  if(typeof saying!=='function')return[text(saying)];
+  const was=turns.map(o=>o.get()),all=new Set(),len=h=>h.replace(/<[^>]*>/g,'').length;
+  const go=i=>{if(i===turns.length){all.add(text(saying));return}for(let v=turns[i].min;v<=turns[i].max;v+=turns[i].step){turns[i].set(v);go(i+1)}};
+  go(0);turns.forEach((o,i)=>o.set(was[i]));
+  const a=[...all].sort((x,y)=>len(y)-len(x));return[...new Set([...a.slice(0,3),a.at(-1),text(saying)])];
+}
+function solid(own){                                                                                   // what a caption must not cover: nodes, sentences, pictures, arrows. A line between two days only if there is no other place
+  const hard=[],soft=[],add=(r,e)=>hard.push({r,mine:own.some(o=>o.contains(e)||e.contains(o))});
+  for(const e of $$('.node,.day,.key,.last,.strips,.pic svg',stage)){
+    if(getComputedStyle(e).visibility==='hidden'||!e.offsetParent&&!e.ownerSVGElement&&!e.getClientRects().length)continue;
+    if(e.matches('.last')){const[l,,r]=rect(e),y=rect(e)[1],k=parseFloat(getComputedStyle(e).fontSize);add([l,y-1.5*k,r,y],e)}
+    else add(e.matches('.early.hide')?inked($('.name',e)):rect(e),e);
+  }
+  for(const p of $$('.wires .w',stage)){const[x,y]=rect(p.ownerSVGElement),n=p.getTotalLength();for(let l=0;l<=n;l+=6){const q=p.getPointAtLength(l);hard.push({r:[x+q.x-3,y+q.y-3,x+q.x+3,y+q.y+3]})}}
+  for(const e of $$('.lane+.lane',stage)){const[l,y,r]=rect(e);soft.push({r:[l,y,r,y+2]})}
+  return{hard,soft};
+}
+function spike(b,t,side,p,rem){                                                                        // the pointer, from the edge of the box to the thing; it covers the edge between its two ends
+  const o=rect(stage),k=.14*rem,h=.45*rem,g=.12*rem,X=x=>(x-o[0]).toFixed(1),Y=y=>(y-o[1]).toFixed(1);
+  const d=side==='right'?[[b[0]+k,p-h],[t[2]+g,p],[b[0]+k,p+h]]:side==='left'?[[b[2]-k,p-h],[t[0]-g,p],[b[2]-k,p+h]]:side==='below'?[[p-h,b[1]+k],[p,t[3]+g],[p+h,b[1]+k]]:[[p-h,b[3]-k],[p,t[1]-g],[p+h,b[3]-k]];
+  tail.innerHTML=`<path d="M${d.map(q=>X(q[0])+' '+Y(q[1])).join('L')}"/>`;
+}
+const nearest=(all,d)=>{const s={left:0,above:1,right:2,below:3}[d],i=s%2?0:1,t=join(all),mid=r=>Math.abs(r[i]+r[i+2]-t[i]-t[i+2]);return all.filter(r=>Math.abs(r[s]-t[s])<3).sort((a,b)=>mid(a)-mid(b))[0]};
+function place(scroll){
+  const y0=scrollY,rem=parseFloat(getComputedStyle(document.documentElement).fontSize),phone=narrow.matches,main=$('main'),lines=()=>wires.forEach(f=>f());
+  main.classList.add('still');cap.className='';stage.append(cap,tail);tail.innerHTML='';lines();
+  const own=$$(S[at][5][step]||(step?`.node[data-at="${step}"]`:'.node:not([data-at])'),stage),things=own.map(rect),o=rect(stage),{hard,soft}=solid(own),all=forms(),sizes=[];
+  for(const w of phone?[18,15.5,13,11,9.5]:[18,15.5,13,11,24,32,42]){
+    let wide=0;const high=[];
+    cap.style.cssText=`width:max-content;max-width:${w}rem`;for(const x of all){cap.innerHTML=x;const q=inked(cap);wide=Math.max(wide,Math.ceil(q[2]-q[0]+1.75*rem))}
+    cap.style.cssText=`width:${wide}px`;for(const x of all){cap.innerHTML=x;high.push(cap.offsetHeight)}
+    if(!sizes.some(z=>z[0]===wide))sizes.push([wide,Math.max(...high),Math.min(...high)]);
+  }
+  cap.was=null;put(cap,text(saying));
+  const find=()=>{
+    for(const first of[true,false])for(const d of phone?['below','right','left','above']:['right','left','below','above']){
+      const t=nearest(things,d),across=d==='right'||d==='left',i=across?1:0,centre=(t[i]+t[i+2])/2,no=first?[...hard,...soft]:hard,others=no.filter(x=>!x.mine);
+      for(const[w,h,low]of sizes)for(const gap of first?[1.1,1.5,2,2.6,3.2]:[1.1,1.5,2,2.6,3.2,4,5,6,7,8,9,10])for(let j=0;j<60;j++){
+        const n=across?h:w,from=centre-n/2+(j%2?1:-1)*Math.ceil(j/2)*.4*rem,g=gap*rem;
+        const p=Math.min(Math.max(centre,t[i]+.1*rem,from+.8*rem),t[i+2]-.1*rem,from+(across?low:n)-.8*rem);   // where the pointer leaves the box
+        if(p<t[i]||p>t[i+2]||p<from+.79*rem)continue;
+        const x=d==='right'?t[2]+g:d==='left'?t[0]-g-w:from,y=d==='below'?t[3]+g:d==='above'?t[1]-g-h:from,b=[x,y,x+w,y+h];
+        if(x<o[0]-.5||y<o[1]-.5||b[2]>o[2]+.5||b[3]>o[3]+.5||no.some(z=>hit(b,z.r,.3*rem)))continue;
+        const l=across?[Math.min(b[2],t[2]),p-3,Math.max(x,t[0]),p+3]:[p-3,Math.min(b[3],t[3]),p+3,Math.max(y,t[1])];
+        if(others.some(z=>hit(l,z.r,0)))continue;
+        // a box above its thing keeps its lower edge when its sentence gets shorter
+        cap.style.cssText=`width:${w}px;left:${x-o[0]}px;${d==='above'?`bottom:${o[3]-b[3]}px`:`top:${y-o[1]}px`}`;spike(b,t,d,p,rem);return true;
+      }
+    }};
+  if(!find()){
+    if(!phone)console.warn(`no place for the caption of ${at+1}.${step+1}`);
+    const e=own.at(-1),row=e.closest('.bundle')?e:e.closest('.keep')||e.closest('.col'),over=!!S[at][5][step]; // into the graph: below the row of its thing, or above it if the graph goes on below
+    cap.style.cssText='';cap.className='in';row[over?'before':'after'](cap);lines();
+    const b=rect(cap),side=over?'above':'below',q=nearest(own.map(rect),side);spike(b,q,side,Math.min(Math.max((q[0]+q[2])/2,b[0]+rem),b[2]-rem),rem);
+  }
+  if(scrollY!==y0)scrollTo(0,y0);                                                                       // the page was shorter for a moment
+  const both=[...own.map(rect),rect(cap)];main.classList.remove('still');
+  if(phone&&scroll){                                                                                   // the page moves until the thing and its caption are in sight, below the knobs that move along
+    const knobs=$('.graph>.col:first-of-type',stage),[,top,,bottom]=join(both),roof=8+(knobs&&!own.some(e=>knobs.contains(e))?knobs.offsetHeight:0),room=innerHeight-$('#next').offsetHeight-.8*rem-8;
+    const d=bottom>room?bottom-room:top<roof?top-roof:0;if(d)scrollBy(0,top-d<roof&&bottom-top<room-roof?top-roof:d);
+  }
+}
+
 function tell(forward){                                                                                // the sentence of the step, the nodes that belong to it, their arrows
-  saying=steps()[step];
+  saying=steps()[step];if(S[at][5])stage.append(cap,tail);
   for(const e of $$('[data-at]',stage)){const was=e.classList.contains('hide'),hide=+e.dataset.at>step;e.classList.toggle('hide',hide);e.classList.toggle('fresh',!!forward&&was&&!hide)}
-  onStep.forEach(f=>f(step));refresh();wires.forEach(f=>f());
+  onStep.forEach(f=>f(step));refresh();wires.forEach(f=>f());if(S[at][5])place(true);
   $$('#pips i').forEach((x,i)=>x.classList.toggle('on',i<=step));$('#back').disabled=!at&&!step;$('#next').disabled=at===S.length-1&&step===steps().length-1;
 }
 function tallest(){let h=0;say.style.minHeight=0;for(const t of steps()){say.innerHTML=text(t);h=Math.max(h,say.offsetHeight)}say.style.minHeight=h+'px';say.was=null}   // so that nothing jumps between the steps
 function draw(){
-  stop();stop=()=>{};live=[()=>put(say,text(saying))];wires=[];onStep=[];stage.replaceChildren();
-  const[p,t,,build,task]=S[at];$('#title').textContent=t;put($('#task'),task||'');$('#task').hidden=!task;say.hidden=!steps()[0];tallest();build();
+  stop();stop=()=>{};live=[()=>put(S[at][5]?cap:say,text(saying))];wires=[];turns=[];onStep=[];stage.replaceChildren();
+  const[p,t,,build,task,caps]=S[at];$('main').classList.toggle('caps',!!caps);$('#title').textContent=t;put($('#task'),task||'');$('#task').hidden=!task;say.hidden=!!caps||!steps()[0];if(!caps)tallest();build();
   $('#n').textContent=`${at+1} of ${S.length}`;$('#list').value=at;$('#pips').innerHTML=steps().length>1?'<i></i>'.repeat(steps().length):'';
   [...$('#tabs').children].forEach((x,i)=>x.classList.toggle('on',i===p));
   $('#dots').replaceChildren(...S.flatMap((x,i)=>{if(x[0]!==p)return[];const d=el(`<button aria-label="${x[1]}" title="${x[1]}" class="${i===at?'on':''}"></button>`);d.onclick=()=>go(i);return[d]}));
@@ -820,7 +903,7 @@ function draw(){
   tell(false);
 }
 const address=()=>history.replaceState(null,'','#'+(at+1)+(step?'.'+(step+1):''));
-const go=(i,s=0)=>{at=Math.min(S.length-1,Math.max(0,i));step=Math.min(steps().length-1,Math.max(0,s));address();draw();scrollTo(0,0)};
+const go=(i,s=0)=>{at=Math.min(S.length-1,Math.max(0,i));step=Math.min(steps().length-1,Math.max(0,s));address();scrollTo(0,0);draw()};
 const move=d=>{if(step+d>=0&&step+d<steps().length){step+=d;address();tell(d>0)}else if(d>0&&at<S.length-1)go(at+1);else if(d<0&&at)go(at-1,99)};
 PARTS.forEach((t,i)=>{const b=el(`<button>${i+1} ${t}</button>`);b.onclick=()=>go(S.findIndex(x=>x[0]===i));$('#tabs').append(b);
   const g=el(`<optgroup label="${i+1} ${t}"></optgroup>`);S.forEach((x,j)=>{if(x[0]===i)g.append(el(`<option value="${j}">${j+1} ${x[1]}</option>`))});$('#list').append(g)});
@@ -829,7 +912,8 @@ for(const[v,t]of[['knob','Knob'],['slider','Slider'],['steps','− +']]){const b
 $('#back').onclick=()=>move(-1);$('#next').onclick=()=>move(1);
 if(!document.fullscreenEnabled)$('#full').remove();else $('#full').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch(()=>{})}catch{}};
 addEventListener('keydown',e=>{if(e.target.closest('input,select'))return;if(e.key==='ArrowRight'||e.key==='PageDown')move(1);else if(e.key==='ArrowLeft'||e.key==='PageUp')move(-1)});
-addEventListener('resize',()=>{tallest();refresh()});
+let across=innerWidth;
+addEventListener('resize',()=>{if(narrow.matches&&innerWidth===across)return;across=innerWidth;if(S[at][5])place();else tallest();refresh()});
 const hash=()=>{const[i,s]=location.hash.slice(1).split('.').map(Number);return i>=1&&i<=S.length?[i-1,(s||1)-1]:[0,0]};
 addEventListener('hashchange',()=>go(...hash()));
 [at,step]=hash();step=Math.min(step,steps().length-1);draw();
